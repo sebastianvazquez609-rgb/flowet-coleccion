@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05060A">
+<meta name="description" content="FlowET Clothing, Colección 01: cinco piezas y una sola idea, movimiento. Flow Panel, Core, Astral, Gorra y Wave Motion, con tallas y detalles de cada una.">
+<title>FlowET Clothing — Colección 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root{
+  /* Negro azulado y hueso; hielo como luz en oscuro, azul pizarra de la colección en claro */
+  --ink:#05060A;
+  --paper:#EDEBE4;
+  --mute:#A3ACB7;
+  --line:rgba(237,235,228,.14);
+  --ice:#9FD8F0;
+  --slate:#37475E;
+  --pad:clamp(20px,4vw,56px);
+  --font:"Archivo","Helvetica Neue",Arial,sans-serif;
+}
+/* Cada bloque con tema lee estas variables; .light las invierte */
+.themed{--fg:var(--paper);--mu:var(--mute);--ac:var(--ice);--ln:var(--line);--base:var(--ink)}
+.themed.light{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:rgba(11,12,16,.16);--base:var(--paper)}
+
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{background:var(--ink);color:var(--paper);color-scheme:dark;scroll-behavior:smooth}
+body{font-family:var(--font);font-size:16px;line-height:1.5;background:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+ul,ol{list-style:none}
+dl,dd,dt{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3{font-weight:800;font-stretch:125%;letter-spacing:-.03em;line-height:.92;text-wrap:balance}
+p,li{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--ac,var(--ice));outline-offset:4px}
+[tabindex="-1"]:focus{outline:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:16px;top:-80px;z-index:60;padding:10px 16px;border-radius:999px;background:var(--ice);color:var(--ink);font-weight:600;text-decoration:none}
+.skip:focus{top:16px}
+
+/* Capas fijas: campo de dither, prenda 3D y, si no hay WebGL2, la imagen plana */
+#bg,#gl,#flat{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;pointer-events:none}
+#bg,#paper{z-index:0}
+#paper{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;background:var(--paper);opacity:0;transition:opacity .35s;pointer-events:none}
+#gl{z-index:1}
+#flat{z-index:1;display:none}
+#flat img{position:absolute;left:0;top:0;display:block}
+
+/* Navegación */
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px var(--pad);color:var(--fg);border-bottom:1px solid transparent;transition:background-color .35s,border-color .35s,color .35s}
+.nav.solid{background:rgba(5,6,10,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--ln)}
+.nav.light.solid{background:rgba(237,235,228,.8)}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font-stretch:125%;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.emb{display:block;width:30px;height:auto;fill:currentColor}
+.nav ul{display:flex;gap:clamp(18px,2.6vw,36px);font-size:14px}
+.nav ul a{color:var(--mu);text-decoration:none;transition:color .2s}
+.nav ul a:hover{color:var(--fg)}
+
+/* Hero */
+.hero{position:relative;z-index:2;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:0 var(--pad) clamp(40px,9vh,104px);touch-action:pan-y}
+.hero-copy{max-width:min(46vw,700px)}
+.hero h1{width:fit-content;font-size:clamp(44px,5.6vw,96px);line-height:.92}
+.lead{margin-top:28px;font-size:clamp(16px,1.25vw,19px);color:var(--mute);max-width:32ch}
+.actions{margin-top:36px;display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:999px;border:1px solid var(--ln,var(--line));font-weight:600;font-size:15px;text-decoration:none;transition:background-color .25s,color .25s,border-color .25s}
+.btn:hover{border-color:var(--ac,var(--ice));color:var(--ac,var(--ice))}
+.btn.primary{background:var(--ice);border-color:var(--ice);color:var(--ink)}
+.btn.primary:hover{background:#c4ebfb;border-color:#c4ebfb;color:var(--ink)}
+.hint{position:absolute;right:var(--pad);bottom:clamp(40px,9vh,104px);display:flex;align-items:center;gap:14px;font-size:14px;color:var(--mute)}
+.hint::before{content:"";width:56px;height:1px;background:currentColor}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@media (prefers-reduced-motion:no-preference){
+  .hero-copy>*{animation:rise 1s cubic-bezier(.2,.7,.2,1) .25s both}
+  .hero-copy>*:nth-child(2){animation-delay:.37s}
+  .hero-copy>*:nth-child(3){animation-delay:.47s}
+  .hero-copy>*:nth-child(4){animation-delay:.6s}
+}
+
+/* Franja */
+.ticker{position:relative;z-index:3;overflow:hidden;background:var(--ink);border-block:1px solid var(--line)}
+.ticker-track{display:flex;width:max-content;animation:tick 56s linear infinite}
+.ticker-group{display:flex;flex-shrink:0}
+.ticker-group span{display:flex;align-items:center;padding:22px 0;white-space:nowrap;font-stretch:112%;font-weight:600;font-size:clamp(15px,1.5vw,21px);letter-spacing:-.01em}
+.ticker-group span::after{content:"";width:7px;height:7px;margin:0 56px;background:var(--ice);transform:rotate(45deg)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* Colección: escena fijada; el scroll gira cada pieza y la disuelve en la siguiente */
+.chapters{position:relative;z-index:2}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:var(--fg);touch-action:pan-y;transition:color .35s}
+.stage-top{position:absolute;top:92px;left:var(--pad);right:var(--pad);z-index:4;display:flex;justify-content:space-between;align-items:baseline;gap:16px;pointer-events:none;font-size:15px}
+.stage-title{font-weight:600}
+.meter{display:flex;gap:16px;color:var(--mu);font-variant-numeric:tabular-nums;transition:color .35s}
+.meter #face{min-width:7ch;text-align:right;color:var(--fg);transition:color .35s}
+.ch{position:absolute;left:var(--pad);top:50%;z-index:3;width:min(36vw,520px);opacity:0;transform:translateY(calc(-50% + var(--dy,0px)));pointer-events:none}
+.ch.is-on{pointer-events:auto}
+.ch h2{font-size:clamp(40px,5vw,84px);line-height:.9}
+.kind{margin-top:14px;font-size:15px;color:var(--mu);transition:color .35s}
+.desc{margin-top:18px;font-size:clamp(16px,1.2vw,19px);color:var(--mu);max-width:36ch;transition:color .35s}
+.status{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--ac);transition:color .35s}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.ch-cta{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.more{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--mu);font-size:14px;font-weight:600;color:var(--fg);text-decoration:none;transition:color .25s,border-color .25s}
+.more:hover{border-color:var(--ac);color:var(--ac)}
+.facts{display:none}
+.still{display:block;width:min(100%,520px);height:auto;margin-top:24px}
+.js .still{display:none}
+.els{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.els button{min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--ln);font-size:14px;color:var(--mu);transition:color .25s,border-color .25s}
+.els button:hover{color:var(--fg)}
+.els button[aria-current="true"]{border-color:var(--ac);color:var(--fg)}
+.el-descs{position:relative;margin-top:16px;min-height:3.2em}
+.el-descs p{position:absolute;left:0;top:0;opacity:0;color:var(--mu);max-width:36ch;transition:color .35s}
+.el-descs b{color:var(--fg);font-weight:600}
+.rail{position:absolute;left:var(--pad);bottom:128px;z-index:4;display:flex;gap:8px clamp(14px,2vw,30px)}
+.rail button{display:grid;gap:8px;padding:6px 0;font-size:14px;color:var(--mu);text-align:left;transition:color .25s}
+.rail button:hover{color:var(--fg)}
+.rail button[aria-current="true"]{color:var(--fg)}
+.rail i{display:block;height:2px;min-width:28px;background:var(--ln);overflow:hidden}
+.rail i b{display:block;height:100%;background:var(--ac);transform-origin:left center;transform:scaleX(var(--p,0))}
+.specs{position:absolute;left:var(--pad);right:var(--pad);bottom:32px;z-index:4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ln);opacity:0;pointer-events:none;transition:border-color .35s}
+.specs div{padding:14px 16px 0 0}
+.specs dt{font-size:13px;color:var(--mu);transition:color .35s}
+.specs dd{margin-top:4px;font-size:clamp(15px,1.25vw,18px);font-weight:600}
+/* Ficha de la pieza: la columna de texto se convierte en tallas y detalles; la prenda sigue a la vista y se puede girar */
+.sheet{--ln2:rgba(237,235,228,.26);position:absolute;left:0;top:132px;bottom:198px;z-index:5;width:calc(var(--pad) + min(36vw,520px) + 40px);padding:0 40px 0 var(--pad);overflow-y:auto;scrollbar-width:thin;background:linear-gradient(90deg,rgba(5,6,10,.6) 78%,rgba(5,6,10,0));scrollbar-color:var(--ln) transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent);opacity:0;visibility:hidden;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .3s cubic-bezier(.2,.7,.2,1),visibility 0s .3s}
+.sheet.is-open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .3s .08s,transform .3s cubic-bezier(.2,.7,.2,1) .08s}
+.sheet::after{content:"";display:block;height:30px}
+.stage.light .sheet{--ln2:rgba(11,12,16,.2);background:linear-gradient(90deg,rgba(237,235,228,.62) 78%,rgba(237,235,228,0))}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.sheet-head>div{min-width:0;overflow-wrap:anywhere}
+.sheet h3{font-size:clamp(28px,2.7vw,44px);line-height:.95;text-transform:uppercase}
+.sheet-kind{margin-top:8px;font-size:14px;color:var(--mu);transition:color .35s}
+.sheet-close{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ln2,var(--ln));font-size:14px;color:var(--mu);transition:color .25s,border-color .25s}
+.sheet-close:hover{color:var(--fg);border-color:var(--ac)}
+.sheet-views{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+.sheet-views button{min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--ln2,var(--ln));font-size:14px;color:var(--mu);transition:color .25s,border-color .25s}
+.sheet-views button:hover{color:var(--fg)}
+.sheet-views button[aria-pressed="true"]{border-color:var(--ac);color:var(--fg)}
+.sheet h4{margin-top:26px;font-size:13px;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.5;color:var(--mu);transition:color .35s}
+.sizes{margin-top:8px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-block:1px solid var(--ln2,var(--ln))}
+.sizes li{padding:13px 0;font-size:clamp(20px,1.7vw,26px);font-weight:700;font-stretch:112%;line-height:1}
+.sizes li+li{padding-left:16px;border-left:1px solid var(--ln2,var(--ln))}
+.sheet-note{margin-top:12px;font-size:14px;color:var(--mu);transition:color .35s}
+.det{margin-top:8px;border-top:1px solid var(--ln2,var(--ln))}
+.det div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:16px;padding:10px 0;border-bottom:1px solid var(--ln2,var(--ln))}
+.det dt{font-size:14px;color:var(--mu);transition:color .35s}
+.det dd{font-size:15px;font-weight:600}
+.sheet-buy{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.sheet-price{font-size:clamp(22px,1.9vw,28px);font-weight:700;font-stretch:112%;line-height:1}
+.shop-more{margin-top:24px}
+.sheet-foot{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;font-size:14px}
+.sheet-foot a{color:var(--mu);transition:color .2s}
+.sheet-foot a:hover{color:var(--fg)}
+.notes{position:absolute;inset:0;z-index:2;pointer-events:none}
+.notes svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.leader polyline{fill:none;stroke:var(--ac);stroke-width:1}
+.leader circle{fill:var(--base);stroke:var(--ac);stroke-width:1.5}
+.note{position:absolute;left:0;top:0;width:184px;opacity:0}
+.note span{display:block;padding-bottom:7px;border-bottom:1px solid var(--ac);font-size:13px;line-height:1.3;font-weight:600;color:var(--fg);text-wrap:balance}
+
+/* Secciones sólidas (tapan la escena) */
+.section{position:relative;z-index:3;background:var(--base);color:var(--fg);padding:clamp(96px,13vw,190px) var(--pad)}
+.section h2{font-size:clamp(40px,5.6vw,92px);max-width:14ch}
+.steps{margin-top:clamp(48px,7vw,96px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ln)}
+.step{padding:28px 28px 0 0}
+.step b{font-size:14px;font-weight:600;color:var(--ac);font-variant-numeric:tabular-nums}
+.step h3{margin-top:26px;font-size:clamp(22px,2vw,30px);font-stretch:112%;font-weight:700;letter-spacing:-.02em;line-height:1}
+.step p{margin-top:14px;color:var(--mu);max-width:26ch}
+.themed.light .btn.primary{background:#0B0C10;border-color:#0B0C10;color:var(--paper)}
+.themed.light .btn.primary:hover{background:var(--slate);border-color:var(--slate);color:var(--paper)}
+.shop-card{margin-top:clamp(48px,7vw,96px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px;align-items:end;border-top:1px solid var(--ln);padding-top:40px}
+.shop-state{margin-bottom:20px}
+.shop-card h3{font-size:clamp(34px,4.6vw,72px)}
+.tag{margin-top:18px;color:var(--mu)}
+.buy{display:grid;gap:18px;justify-items:start}
+.price{font-size:clamp(28px,2.6vw,40px);font-weight:700;font-stretch:112%;font-variant-numeric:tabular-nums}
+.ship{font-size:14px;color:var(--mu)}
+.buy .sizes{width:100%;margin-top:0}
+/* Lista de la colección: cada fila abre la ficha de su pieza */
+.list-title{margin-top:clamp(72px,9vw,128px);font-size:clamp(22px,2vw,30px);font-stretch:112%;font-weight:700;letter-spacing:-.02em;line-height:1}
+.items{margin-top:24px;border-top:1px solid var(--ln)}
+.item{position:relative;display:grid;grid-template-columns:clamp(88px,9vw,136px) minmax(0,1.7fr) minmax(0,.8fr) auto;align-items:center;gap:clamp(16px,3vw,48px);padding:14px 0;border-bottom:1px solid var(--ln)}
+.item img{display:block;width:100%;height:auto}
+.item h3{font-size:clamp(24px,2.9vw,46px);text-transform:uppercase}
+.item h3 a{text-decoration:none;transition:color .2s}
+.item h3 a::after{content:"";position:absolute;inset:0}
+.item:hover h3 a{color:var(--ac)}
+@supports selector(:has(a)){
+  .item h3 a:focus-visible{outline:none}
+  .item:has(a:focus-visible){outline:2px solid var(--ac);outline-offset:4px}
+}
+.item-main p{margin-top:8px;font-size:15px;color:var(--mu)}
+.item-size{font-size:15px;font-weight:600}
+.item-size span{display:block;font-size:13px;font-weight:400;color:var(--mu)}
+
+/* Pie */
+.foot{position:relative;z-index:3;overflow:hidden;background:var(--ink);padding:56px var(--pad) 36px;border-top:1px solid var(--line)}
+.foot-links{display:flex;flex-wrap:wrap;gap:12px 36px;font-size:15px}
+.foot-links a{color:var(--mute);text-decoration:none;transition:color .2s}
+.foot-links a:hover{color:var(--paper)}
+/* El emblema y el nombre ocupan justo el ancho de la página: 1.3em + .25em + ~11.9em */
+.foot-mark{margin-top:64px;display:flex;align-items:flex-end;gap:.25em;font-size:calc((100vw - 2 * var(--pad)) / 13.7)}
+.foot-mark .emb{width:1.3em;flex:none}
+.foot-word{font-stretch:125%;font-weight:800;letter-spacing:-.045em;line-height:.8;font-size:1em;white-space:nowrap;text-transform:uppercase}
+.foot-note{margin-top:28px;font-size:14px;color:var(--mute)}
+
+/* Sin JavaScript (o si el script falla): todo se lee en flujo normal, con la foto de cada pieza */
+html:not(.js) #bg,html:not(.js) #gl,html:not(.js) #flat,html:not(.js) #paper{display:none!important}
+html:not(.js) .nav{background:rgba(5,6,10,.86)}
+html:not(.js) .chapters{height:auto!important}
+html:not(.js) .stage{position:static;height:auto;overflow:visible;padding:120px var(--pad) 40px}
+html:not(.js) .ch{position:static;opacity:1!important;transform:none!important;width:auto;margin-bottom:96px;pointer-events:auto}
+html:not(.js) .stage-top,html:not(.js) .rail,html:not(.js) .specs,html:not(.js) .notes,html:not(.js) .els{display:none}
+html:not(.js) .sheet{position:static;width:auto;max-width:560px;margin-bottom:88px;padding:0;background:none;overflow:visible;opacity:1;visibility:visible;transform:none;pointer-events:auto;-webkit-mask-image:none;mask-image:none}
+html:not(.js) .sheet-close,html:not(.js) .sheet-views{display:none}
+html:not(.js) .hint{display:none}
+html:not(.js) .el-descs p{position:static;opacity:1!important}
+html:not(.js) .el-descs{display:grid;gap:8px}
+html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:rgba(11,12,16,.16);padding:clamp(24px,4vw,48px);background:var(--paper);color:var(--fg)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .ticker-track{animation:none}
+  .sheet,.sheet.is-open{transition:none;transform:none}
+}
+
+@media (max-width:900px){
+  .steps{grid-template-columns:1fr 1fr}
+  .shop-card{grid-template-columns:1fr;gap:32px}
+}
+/* Apilado: teléfonos, y tabletas en vertical */
+@media (max-width:640px), (max-width:900px) and (orientation:portrait){
+  .nav ul li:not(.keep){display:none}
+  .nav{gap:12px}
+  .nav ul{gap:16px}
+  .brand{gap:10px;font-size:13px;letter-spacing:.05em;white-space:nowrap}
+  .emb{width:26px}
+  .hero-copy{max-width:none}
+  .hero h1{font-size:clamp(40px,12vw,84px)}
+  .hint{position:static;margin-top:22px;font-size:13px}
+  .hint::before{width:28px}
+  .stage-top{top:76px}
+  .ch{left:var(--pad);right:var(--pad);top:auto;bottom:92px;width:auto;transform:translateY(var(--dy,0px))}
+  .ch h2{font-size:clamp(34px,10.4vw,72px)}
+  .kind{margin-top:8px;font-size:14px}
+  .desc{margin-top:10px;font-size:16px;max-width:none}
+  .ch-cta{margin-top:12px}
+  .facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:14px}
+  .sheet{left:0;right:0;top:42%;bottom:84px;width:auto;padding:0 var(--pad);background:rgba(5,6,10,.74)}
+  .stage.light .sheet{background:rgba(237,235,228,.72)}
+  /* el nombre y Cerrar se quedan arriba mientras se recorre la ficha */
+  .sheet-head{position:sticky;top:0;z-index:1;margin:0 calc(-1 * var(--pad));padding:14px var(--pad) 12px;border-top:1px solid var(--ln2);background:rgba(5,6,10,.97);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .stage.light .sheet-head{background:rgba(237,235,228,.97)}
+  .sheet-kind{margin-top:6px}
+  .sheet h3{font-size:clamp(26px,7.6vw,40px)}
+  .sheet-views{margin-top:16px}
+  .sheet h4{margin-top:22px}
+  .item{grid-template-columns:88px minmax(0,1fr);gap:4px 16px;padding:14px 0}
+  .item img{grid-row:1 / span 3}
+  .item-size span{display:inline}
+  .facts li{padding:5px 11px;border:1px solid var(--ln);border-radius:999px;font-size:13px;color:var(--mu);transition:color .35s,border-color .35s}
+  .els{margin-top:14px;gap:6px}
+  .els button{min-height:40px;padding:0 12px;font-size:13px}
+  .el-descs{margin-top:12px;min-height:3.2em}
+  .notes,.specs{display:none}
+  .rail{left:var(--pad);right:var(--pad);bottom:22px;gap:6px}
+  .rail button{flex:1;min-height:44px;align-content:center}
+  .rail span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .rail i{height:3px}
+}
+@media (max-width:640px) and (max-height:740px), (max-width:900px) and (orientation:portrait) and (max-height:740px){
+  .facts,.kind{display:none}
+}
+@media (max-width:640px) and (max-height:600px){
+  .desc{display:none}
+}
+/* Horizontal y bajo (teléfono acostado): escena compacta, lado a lado */
+@media (min-width:641px) and (max-height:560px) and (orientation:landscape){
+  .hero h1{font-size:clamp(30px,5vw,56px)}
+  .lead{margin-top:14px;font-size:15px}
+  .actions{margin-top:18px}
+  .btn{min-height:44px}
+  .hint{display:none}
+  .stage-top{top:66px}
+  .ch{width:min(44vw,520px)}
+  .ch h2{font-size:clamp(28px,4.6vw,56px)}
+  .desc,.el-descs,.specs,.notes{display:none}
+  .els{margin-top:14px}
+  .ch-cta{margin-top:14px}
+  .sheet{top:98px;bottom:70px;width:calc(var(--pad) + min(44vw,520px) + 40px)}
+  .sheet h3{font-size:clamp(24px,3.6vw,34px)}
+  .rail{bottom:18px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="paper" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="flat" aria-hidden="true"><img id="flatImg" alt=""></div>
+
+<header class="nav themed" id="nav">
+  <a class="brand" href="#top">
+    <svg class="emb" viewBox="0 0 100 76" aria-hidden="true" focusable="false"><path d="M0 0 5.9 10.9 45 18.1V29L12.6 34.8l5.9 8.9L45 38.9V76h10V58l17.2 3 5.7-8.8L55 48v-9.1l26.5 4.8 5.9-8.9L55 29V18.1l39.1-7.2L100 0 50 9z"/></svg>
+    <span>FlowET Clothing</span>
+  </a>
+  <nav aria-label="Principal">
+    <ul>
+      <li><a href="#coleccion">Colección</a></li>
+      <li><a href="#ficha">Proceso</a></li>
+      <li class="keep"><a href="#tienda">Tienda</a></li>
+      <li class="keep"><a href="https://www.flowet.clothing/cart">Carrito</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="contenido">
+  <section class="hero" id="top" data-tone="dark">
+    <div class="hero-copy">
+      <h1>Rompe con lo ordinario.</h1>
+      <p class="lead">Colección 01. Cinco piezas y una sola idea: movimiento.</p>
+      <div class="actions">
+        <a class="btn primary" href="#coleccion">Ver la colección</a>
+        <a class="btn" href="#tienda">Ver la tienda</a>
+      </div>
+      <p class="hint" id="hint">Arrastra para girar la prenda</p>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true" data-tone="dark">
+    <div class="ticker-track">
+      <div class="ticker-group"><span>Colección 01</span><span>Cinco piezas</span><span>Una sola idea: movimiento</span><span>Flow Panel</span><span>Core</span><span>Astral</span><span>Gorra</span><span>Wave Motion</span><span>Ciudad de México 2026</span></div>
+      <div class="ticker-group"><span>Colección 01</span><span>Cinco piezas</span><span>Una sola idea: movimiento</span><span>Flow Panel</span><span>Core</span><span>Astral</span><span>Gorra</span><span>Wave Motion</span><span>Ciudad de México 2026</span></div>
+    </div>
+  </div>
+
+  <section class="chapters" id="coleccion" aria-labelledby="col-title" data-tone="stage">
+    <div class="stage themed" id="stage">
+      <div class="stage-top">
+        <p class="stage-title" id="col-title">Colección 01</p>
+        <p class="meter"><span id="counter">01 / 05</span><span id="face" aria-hidden="true">Frente</span></p>
+      </div>
+
+      <article class="ch" data-i="0">
+        <h2>FLOW PANEL</h2>
+        <p class="kind">Sudadera</p>
+        <p class="desc">Trazos curvos que recorren la sudadera de frente a espalda, como si la prenda estuviera en movimiento.</p>
+        <p class="ch-cta"><span class="status">Próximamente</span><a class="more" href="#ficha-flow-panel" data-open="flow-panel">Tallas y detalles</a></p>
+        <ul class="facts"><li>Azul oxidado</li><li>Felpa pesada</li><li>Oversized</li><li>Bolsa con cierres</li></ul>
+        <img class="still" src="tex/flow-f.webp" alt="Sudadera Flow Panel en azul oxidado, vista de frente" loading="lazy" width="1024" height="1024">
+      </article>
+
+      <article class="ch" data-i="1">
+        <h2>CORE</h2>
+        <p class="kind">Sudadera</p>
+        <p class="desc">La base de la colección: limpia, pesada y con el emblema bordado tono sobre tono.</p>
+        <p class="ch-cta"><span class="status">Próximamente</span><a class="more" href="#ficha-core" data-open="core">Tallas y detalles</a></p>
+        <ul class="facts"><li>Arena</li><li>Felpa pesada</li><li>Oversized</li><li>Lavado vintage</li></ul>
+        <img class="still" src="tex/core-f.webp" alt="Sudadera Core en color arena, vista de frente" loading="lazy" width="1024" height="1024">
+      </article>
+
+      <article class="ch" data-i="2" data-paper>
+        <h2>ASTRAL</h2>
+        <p class="kind">Sudadera henley</p>
+        <p class="desc">Negro desgastado con un mapa de estrellas y órbitas que cruza la espalda y baja por las mangas.</p>
+        <p class="ch-cta"><span class="status">Próximamente</span><a class="more" href="#ficha-astral" data-open="astral">Tallas y detalles</a></p>
+        <ul class="facts"><li>Negro desgastado</li><li>Cuello henley</li><li>Relieve plata</li></ul>
+        <img class="still" src="tex/astral-f.webp" alt="Sudadera Astral en negro desgastado con cuello henley, vista de frente" loading="lazy" width="1024" height="1024">
+      </article>
+
+      <article class="ch" data-i="3" data-paper>
+        <h2>GORRA</h2>
+        <p class="kind">Cinco colores, cinco elementos</p>
+        <p class="desc">Cada color lleva su elemento bordado alrededor de la copa.</p>
+        <div class="els" role="group" aria-label="Elementos de la gorra">
+          <button type="button" data-el="0" aria-current="true">Aire</button>
+          <button type="button" data-el="1" aria-current="false">Fuego</button>
+          <button type="button" data-el="2" aria-current="false">Tierra</button>
+          <button type="button" data-el="3" aria-current="false">Agua</button>
+          <button type="button" data-el="4" aria-current="false">Ceniza</button>
+        </div>
+        <div class="el-descs">
+          <p><b>Aire.</b> Crema y café, con viento bordado tono sobre tono.</p>
+          <p><b>Fuego.</b> Rojo, con flamas en naranja.</p>
+          <p><b>Tierra.</b> Verde y crema, con curvas de nivel.</p>
+          <p><b>Agua.</b> Marino y azul cielo, con olas que corren hacia atrás.</p>
+          <p><b>Ceniza.</b> Negro total, con flamas tono sobre tono.</p>
+        </div>
+        <p class="ch-cta"><span class="status">Próximamente</span><a class="more" href="#ficha-gorra" data-open="gorra">Tallas y detalles</a></p>
+        <img class="still" src="tex/cap-agua.webp" alt="Gorra en marino y azul cielo con olas bordadas" loading="lazy" width="640" height="640">
+      </article>
+
+      <article class="ch" data-i="4" data-paper>
+        <h2>WAVE MOTION</h2>
+        <p class="kind">Playera</p>
+        <p class="desc">Ondas que cruzan la playera de lado a lado, del cuello hasta el bajo.</p>
+        <p class="ch-cta"><span class="status">Próximamente</span><a class="more" href="#ficha-wave-motion" data-open="wave-motion">Tallas y detalles</a></p>
+        <ul class="facts"><li>Negro lavado</li><li>Algodón 300 g</li><li>Oversized boxy</li></ul>
+        <img class="still" src="tex/wave-f.webp" alt="Playera Wave Motion en negro lavado, vista de frente" loading="lazy" width="1024" height="1024">
+      </article>
+
+      <article class="ch" data-i="5" data-paper>
+        <h2>HOODIE V1</h2>
+        <p class="kind">Performance</p>
+        <p class="desc">Negra, con flowet bordado al frente y Engineered to Move en la espalda. Ya está a la venta.</p>
+        <p class="ch-cta"><span class="status">Disponible</span><a class="more" href="#ficha-v1-performance" data-open="v1-performance">Tallas y detalles</a></p>
+        <ul class="facts"><li>Negro</li><li>S a XL</li><li>MX$899</li></ul>
+        <img class="still" src="tex/v1-f.webp" alt="Hoodie V1 Performance negra con flowet bordado al frente" loading="lazy" width="1024" height="1024">
+      </article>
+
+      <aside class="sheet" id="ficha-flow-panel" data-c="0" aria-labelledby="sh-flow-panel">
+        <div class="sheet-head">
+          <div><h3 id="sh-flow-panel" tabindex="-1">Flow Panel</h3><p class="sheet-kind">Sudadera</p></div>
+          <button type="button" class="sheet-close">Cerrar</button>
+        </div>
+        <div class="sheet-views" role="group" aria-label="Vista de la prenda">
+          <button type="button" data-stop="0" aria-pressed="false">Frente</button>
+          <button type="button" data-stop="1" aria-pressed="false">Espalda</button>
+        </div>
+        <h4>Tallas</h4>
+        <ul class="sizes"><li>CH</li><li>M</li><li>G</li><li>EG</li></ul>
+        <p class="sheet-note">Corte oversized. Tabla de medidas: próximamente.</p>
+        <h4>Detalles</h4>
+        <dl class="det">
+          <div><dt>Color</dt><dd>Azul oxidado</dd></div>
+          <div><dt>Tela</dt><dd>Felpa pesada, 100% algodón</dd></div>
+          <div><dt>Bolsa</dt><dd>Con cierres</dd></div>
+          <div><dt>Gráfico</dt><dd>Trazos curvos de frente a espalda, también en las mangas</dd></div>
+          <div><dt>Emblema</dt><dd>En la capucha</dd></div>
+          <div><dt>Hecho en</dt><dd>México</dd></div>
+          <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
+        </dl>
+        <p class="sheet-foot"><span class="status">Próximamente</span><a href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
+      </aside>
+      <aside class="sheet" id="ficha-core" data-c="1" aria-labelledby="sh-core">
+        <div class="sheet-head">
+          <div><h3 id="sh-core" tabindex="-1">Core</h3><p class="sheet-kind">Sudadera</p></div>
+          <button type="button" class="sheet-close">Cerrar</button>
+        </div>
+        <div class="sheet-views" role="group" aria-label="Vista de la prenda">
+          <button type="button" data-stop="2" aria-pressed="false">Frente</button>
+          <button type="button" data-stop="3" aria-pressed="false">Espalda</button>
+        </div>
+        <h4>Tallas</h4>
+        <ul class="sizes"><li>CH</li><li>M</li><li>G</li><li>EG</li></ul>
+        <p class="sheet-note">Corte oversized. Tabla de medidas: próximamente.</p>
+        <h4>Detalles</h4>
+        <dl class="det">
+          <div><dt>Color</dt><dd>Arena</dd></div>
+          <div><dt>Tela</dt><dd>Felpa pesada, 100% algodón</dd></div>
+          <div><dt>Acabado</dt><dd>Lavado vintage</dd></div>
+          <div><dt>Emblema</dt><dd>Bordado tono sobre tono</dd></div>
+          <div><dt>Manga</dt><dd>FLOWET en la manga</dd></div>
+          <div><dt>Espalda</dt><dd>Lisa</dd></div>
+          <div><dt>Hecho en</dt><dd>México</dd></div>
+          <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
+        </dl>
+        <p class="sheet-foot"><span class="status">Próximamente</span><a href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
+      </aside>
+      <aside class="sheet" id="ficha-astral" data-c="2" aria-labelledby="sh-astral">
+        <div class="sheet-head">
+          <div><h3 id="sh-astral" tabindex="-1">Astral</h3><p class="sheet-kind">Sudadera henley</p></div>
+          <button type="button" class="sheet-close">Cerrar</button>
+        </div>
+        <div class="sheet-views" role="group" aria-label="Vista de la prenda">
+          <button type="button" data-stop="4" aria-pressed="false">Frente</button>
+          <button type="button" data-stop="5" aria-pressed="false">Espalda</button>
+        </div>
+        <h4>Tallas</h4>
+        <ul class="sizes"><li>CH</li><li>M</li><li>G</li><li>EG</li></ul>
+        <p class="sheet-note">Corte oversized, hombro caído. Tabla de medidas: próximamente.</p>
+        <h4>Detalles</h4>
+        <dl class="det">
+          <div><dt>Color</dt><dd>Negro desgastado</dd></div>
+          <div><dt>Tela</dt><dd>Felpa, 100% algodón</dd></div>
+          <div><dt>Cuello</dt><dd>Henley, cuatro botones metálicos plateados</dd></div>
+          <div><dt>Gráfico</dt><dd>Estrellas y órbitas en relieve plata, en espalda y mangas</dd></div>
+          <div><dt>Emblema</dt><dd>Bordado en plata</dd></div>
+          <div><dt>Hecho en</dt><dd>México</dd></div>
+          <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
+        </dl>
+        <p class="sheet-foot"><span class="status">Próximamente</span><a href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
+      </aside>
+      <aside class="sheet" id="ficha-gorra" data-c="3" aria-labelledby="sh-gorra">
+        <div class="sheet-head">
+          <div><h3 id="sh-gorra" tabindex="-1">Gorra</h3><p class="sheet-kind">Cinco colores, cinco elementos</p></div>
+          <button type="button" class="sheet-close">Cerrar</button>
+        </div>
+        <div class="sheet-views" role="group" aria-label="Color de la gorra">
+          <button type="button" data-el="0" aria-pressed="false">Aire</button>
+          <button type="button" data-el="1" aria-pressed="false">Fuego</button>
+          <button type="button" data-el="2" aria-pressed="false">Tierra</button>
+          <button type="button" data-el="3" aria-pressed="false">Agua</button>
+          <button type="button" data-el="4" aria-pressed="false">Ceniza</button>
+          <button type="button" data-stop="7" aria-pressed="false">Por atrás</button>
+        </div>
+        <h4>Tallas</h4>
+        <ul class="sizes"><li>Unitalla</li></ul>
+        <h4>Detalles</h4>
+        <dl class="det">
+          <div><dt>Colores</dt><dd>Aire, Fuego, Tierra, Agua y Ceniza</dd></div>
+          <div><dt>Bordado</dt><dd>Alrededor de la copa, uno por elemento</dd></div>
+          <div><dt>Emblema</dt><dd>Al frente</dd></div>
+          <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
+        </dl>
+        <p class="sheet-foot"><span class="status">Próximamente</span><a href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
+      </aside>
+      <aside class="sheet" id="ficha-wave-motion" data-c="4" aria-labelledby="sh-wave-motion">
+        <div class="sheet-head">
+          <div><h3 id="sh-wave-motion" tabindex="-1">Wave Motion</h3><p class="sheet-kind">Playera</p></div>
+          <button type="button" class="sheet-close">Cerrar</button>
+        </div>
+        <div class="sheet-views" role="group" aria-label="Vista de la prenda">
+          <button type="button" data-stop="12" aria-pressed="false">Frente</button>
+          <button type="button" data-stop="13" aria-pressed="false">Espalda</button>
+        </div>
+        <h4>Tallas</h4>
+        <ul class="sizes"><li>CH</li><li>M</li><li>G</li><li>EG</li></ul>
+        <p class="sheet-note">Corte oversized boxy. Tabla de medidas: próximamente.</p>
+        <h4>Detalles</h4>
+        <dl class="det">
+          <div><dt>Color</dt><dd>Negro lavado</dd></div>
+          <div><dt>Tela</dt><dd>Algodón 300 g</dd></div>
+          <div><dt>Gráfico</dt><dd>Ondas de lado a lado, del cuello hasta el bajo</dd></div>
+          <div><dt>Emblema</dt><dd>En el bajo</dd></div>
+          <div><dt>Hecho en</dt><dd>México</dd></div>
+          <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
+        </dl>
+        <p class="sheet-foot"><span class="status">Próximamente</span><a href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
+      </aside>
+      <aside class="sheet" id="ficha-v1-performance" data-c="5" aria-labelledby="sh-v1-performance">
+        <div class="sheet-head">
+          <div><h3 id="sh-v1-performance" tabindex="-1">Hoodie V1</h3><p class="sheet-kind">Performance. Engineered to Move.</p></div>
+          <button type="button" class="sheet-close">Cerrar</button>
+        </div>
+        <div class="sheet-views" role="group" aria-label="Vista de la prenda">
+          <button type="button" data-stop="14" aria-pressed="false">Frente</button>
+          <button type="button" data-stop="15" aria-pressed="false">Espalda</button>
+        </div>
+        <h4>Tallas</h4>
+        <ul class="sizes"><li>S</li><li>M</li><li>L</li><li>XL</li></ul>
+        <p class="sheet-note">Tabla de medidas: próximamente.</p>
+        <div class="sheet-buy">
+          <p class="sheet-price">MX$899.00</p>
+          <a class="btn primary" href="https://www.flowet.clothing/shop/p/product-4-9e76d-pr6ls-ddx8r-2y3l7-99d2z">Comprar en la tienda</a>
+        </div>
+        <h4>Detalles</h4>
+        <dl class="det">
+          <div><dt>Color</dt><dd>Negro</dd></div>
+          <div><dt>Frente</dt><dd>flowet bordado en el pecho</dd></div>
+          <div><dt>Espalda</dt><dd>Engineered to Move y Flowet Performance Lab</dd></div>
+          <div><dt>Bolsa</dt><dd>Canguro</dd></div>
+          <div><dt>Puños</dt><dd>Puños y pretina acanalados</dd></div>
+          <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
+        </dl>
+        <p class="sheet-foot"><span class="status">Disponible</span><a href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
+      </aside>
+
+      <div class="notes" aria-hidden="true"><svg id="leaders" focusable="false"></svg></div>
+
+      <dl class="specs" data-i="0">
+        <div><dt>Color</dt><dd>Azul oxidado</dd></div>
+        <div><dt>Tela</dt><dd>Felpa pesada</dd></div>
+        <div><dt>Corte</dt><dd>Oversized</dd></div>
+        <div><dt>Detalle</dt><dd>Bolsa con cierres</dd></div>
+      </dl>
+      <dl class="specs" data-i="1">
+        <div><dt>Color</dt><dd>Arena</dd></div>
+        <div><dt>Tela</dt><dd>Felpa pesada</dd></div>
+        <div><dt>Corte</dt><dd>Oversized</dd></div>
+        <div><dt>Acabado</dt><dd>Lavado vintage</dd></div>
+      </dl>
+      <dl class="specs" data-i="2">
+        <div><dt>Color</dt><dd>Negro desgastado</dd></div>
+        <div><dt>Cuello</dt><dd>Henley</dd></div>
+        <div><dt>Gráfico</dt><dd>Relieve plata</dd></div>
+        <div><dt>Corte</dt><dd>Oversized, hombro caído</dd></div>
+      </dl>
+      <dl class="specs" data-i="3">
+        <div><dt>Colores</dt><dd>Cinco</dd></div>
+        <div><dt>Elementos</dt><dd>Aire, Fuego, Tierra, Agua y Ceniza</dd></div>
+        <div><dt>Bordado</dt><dd>Alrededor de la copa</dd></div>
+        <div><dt>Emblema</dt><dd>Al frente</dd></div>
+      </dl>
+      <dl class="specs" data-i="4">
+        <div><dt>Color</dt><dd>Negro lavado</dd></div>
+        <div><dt>Tela</dt><dd>Algodón 300 g</dd></div>
+        <div><dt>Corte</dt><dd>Oversized boxy</dd></div>
+        <div><dt>Gráfico</dt><dd>Ondas de lado a lado</dd></div>
+      </dl>
+      <dl class="specs" data-i="5">
+        <div><dt>Color</dt><dd>Negro</dd></div>
+        <div><dt>Tallas</dt><dd>S a XL</dd></div>
+        <div><dt>Precio</dt><dd>MX$899</dd></div>
+        <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
+      </dl>
+
+      <nav class="rail" aria-label="Piezas">
+        <button type="button" data-go="0" aria-current="true"><span>FLOW PANEL</span><i><b></b></i></button>
+        <button type="button" data-go="1" aria-current="false"><span>CORE</span><i><b></b></i></button>
+        <button type="button" data-go="2" aria-current="false"><span>ASTRAL</span><i><b></b></i></button>
+        <button type="button" data-go="3" aria-current="false"><span>GORRA</span><i><b></b></i></button>
+        <button type="button" data-go="4" aria-current="false"><span>WAVE MOTION</span><i><b></b></i></button>
+        <button type="button" data-go="5" aria-current="false"><span>HOODIE V1</span><i><b></b></i></button>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section themed light" id="tienda" aria-labelledby="tienda-title" data-tone="light">
+    <h2 id="tienda-title">Tienda</h2>
+    <div class="shop-card">
+      <div>
+        <p class="shop-state"><span class="status">Disponible</span></p>
+        <h3>Hoodie V1 Performance</h3>
+        <p class="tag">Engineered to Move.</p>
+        <p class="shop-more"><a class="more" href="#ficha-v1-performance" data-open="v1-performance">Verla en 3D, tallas y detalles</a></p>
+      </div>
+      <div class="buy">
+        <p class="price">MX$899.00</p>
+        <ul class="sizes" aria-label="Tallas"><li>S</li><li>M</li><li>L</li><li>XL</li></ul>
+        <a class="btn primary" href="https://www.flowet.clothing/shop/p/product-4-9e76d-pr6ls-ddx8r-2y3l7-99d2z">Comprar en la tienda</a>
+        <p class="ship">Envíos solo dentro de México.</p>
+      </div>
+    </div>
+    <h3 class="list-title" id="col-list">Colección 01</h3>
+    <ul class="items" aria-labelledby="col-list">
+      <li class="item">
+        <img src="tex/flow-f.webp" alt="Sudadera Flow Panel en azul oxidado" loading="lazy" width="1024" height="1024">
+        <div class="item-main"><h3><a href="#ficha-flow-panel" data-open="flow-panel">Flow Panel</a></h3><p>Sudadera</p></div>
+        <p class="item-size"><span>Tallas</span> CH a EG</p>
+        <p class="item-state"><span class="status">Próximamente</span></p>
+      </li>
+      <li class="item">
+        <img src="tex/core-f.webp" alt="Sudadera Core en color arena" loading="lazy" width="1024" height="1024">
+        <div class="item-main"><h3><a href="#ficha-core" data-open="core">Core</a></h3><p>Sudadera</p></div>
+        <p class="item-size"><span>Tallas</span> CH a EG</p>
+        <p class="item-state"><span class="status">Próximamente</span></p>
+      </li>
+      <li class="item">
+        <img src="tex/astral-f.webp" alt="Sudadera Astral en negro desgastado con cuello henley" loading="lazy" width="1024" height="1024">
+        <div class="item-main"><h3><a href="#ficha-astral" data-open="astral">Astral</a></h3><p>Sudadera henley</p></div>
+        <p class="item-size"><span>Tallas</span> CH a EG</p>
+        <p class="item-state"><span class="status">Próximamente</span></p>
+      </li>
+      <li class="item">
+        <img src="tex/cap-agua.webp" alt="Gorra en marino y azul cielo con olas bordadas" loading="lazy" width="640" height="640">
+        <div class="item-main"><h3><a href="#ficha-gorra" data-open="gorra">Gorra</a></h3><p>Cinco colores, cinco elementos</p></div>
+        <p class="item-size"><span>Tallas</span> Unitalla</p>
+        <p class="item-state"><span class="status">Próximamente</span></p>
+      </li>
+      <li class="item">
+        <img src="tex/wave-f.webp" alt="Playera Wave Motion en negro lavado" loading="lazy" width="1024" height="1024">
+        <div class="item-main"><h3><a href="#ficha-wave-motion" data-open="wave-motion">Wave Motion</a></h3><p>Playera</p></div>
+        <p class="item-size"><span>Tallas</span> CH a EG</p>
+        <p class="item-state"><span class="status">Próximamente</span></p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section themed" id="ficha" aria-labelledby="ficha-title" data-tone="dark">
+    <h2 id="ficha-title">De la ficha técnica a la prenda</h2>
+    <ol class="steps">
+      <li class="step"><b>01</b><h3>Habilitación</h3><p>Tela y avíos: botones, cierre, ojillos y cordón, según el modelo.</p></li>
+      <li class="step"><b>02</b><h3>Corte y costura</h3><p>Se corta cada pieza y se cose en maquila nacional.</p></li>
+      <li class="step"><b>03</b><h3>Aplicaciones</h3><p>Deslavado, corrosión, serigrafía HD o mate, y bordado.</p></li>
+      <li class="step"><b>04</b><h3>Terminado</h3><p>Acabado final de cada pieza antes de llegar a la tienda.</p></li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="foot" data-tone="dark">
+  <nav class="foot-links" aria-label="Pie de página">
+    <a href="#tienda">Tienda</a>
+    <a href="https://www.flowet.clothing/cart">Carrito</a>
+    <a href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a>
+  </nav>
+  <div class="foot-mark" aria-hidden="true">
+    <svg class="emb" viewBox="0 0 100 76" focusable="false"><path d="M0 0 5.9 10.9 45 18.1V29L12.6 34.8l5.9 8.9L45 38.9V76h10V58l17.2 3 5.7-8.8L55 48v-9.1l26.5 4.8 5.9-8.9L55 29V18.1l39.1-7.2L100 0 50 9z"/></svg>
+    <p class="foot-word">FlowET Clothing</p>
+  </div>
+  <p class="foot-note">Colección 01, Ciudad de México, 2026. Envíos solo dentro de México.</p>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  /* Si algo falla, la página vuelve a su versión estática: texto y foto de cada pieza */
+  const fail = err => {
+    console.error(err);
+    document.documentElement.classList.remove('js');
+    document.querySelectorAll('.nav, .stage').forEach(el => el.classList.remove('light'));
+  };
+  try { main(); } catch (err) { fail(err); }
+
+  function main() {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COARSE = matchMedia('(pointer: coarse)').matches;
+  const MQ_STACK = matchMedia('(max-width:640px), (max-width:900px) and (orientation:portrait)');
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const ease5 = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const PI = Math.PI;
+
+  /* ---------- Catálogo ----------
+     Prendas: una malla cerrada por pieza con el arte real de cada cara; al girar, la malla pasa del contorno de la
+     foto de frente al de la foto de espalda (cada cara conserva sus proporciones reales).
+     Gorras: un modelo 3D con su tela, costuras y bordado pintados en un atlas por color, iluminado como en estudio.
+     w/h = caja en unidades de objeto, k = escala relativa en pantalla, rel/hi = cuánto reilumina la luz a las prendas
+     y su tope al aclarar, paper = fondo claro (1) u oscuro (0). */
+  const OBJ = [
+    { id: 'flow',   ch: 0, cap: 0, w: 1.8398, h: 1.5938, k: 1.00, rel: 0.85, hi: 0.45, paper: 0 },
+    { id: 'core',   ch: 1, cap: 0, w: 1.5625, h: 1.8398, k: 1.00, rel: 0.85, hi: 0.45, paper: 0 },
+    { id: 'astral', ch: 2, cap: 0, w: 1.3906, h: 1.8398, k: 1.06, rel: 0.85, hi: 0.45, paper: 1 },
+    { id: 'aire',   ch: 3, cap: 1, w: 1.8,    h: 1.34,   k: 0.78, rel: 0.22, hi: 0.10, paper: 1 },
+    { id: 'fuego',  ch: 3, cap: 1, w: 1.8,    h: 1.34,   k: 0.78, rel: 0.22, hi: 0.10, paper: 1 },
+    { id: 'tierra', ch: 3, cap: 1, w: 1.8,    h: 1.34,   k: 0.78, rel: 0.22, hi: 0.10, paper: 1 },
+    { id: 'agua',   ch: 3, cap: 1, w: 1.8,    h: 1.34,   k: 0.78, rel: 0.22, hi: 0.10, paper: 1 },
+    { id: 'ceniza', ch: 3, cap: 1, w: 1.8,    h: 1.34,   k: 0.78, rel: 0.22, hi: 0.10, paper: 1 },
+    { id: 'wave',   ch: 4, cap: 0, w: 1.8398, h: 1.7812, k: 0.86, rel: 0.80, hi: 0.45, paper: 1 },
+    { id: 'v1',     ch: 5, cap: 0, w: 1.7012, h: 1.8398, k: 1.00, rel: 0.85, hi: 0.45, paper: 1 },
+  ];
+
+  /* La gorra descansa en la pose de la foto (tres cuartos, vista un poco desde arriba) y gira sobre su propio eje */
+  const CAP_YAW0 = -0.535, CAP_PITCH0 = 0.2418;
+  const CAP_BACK = PI + 0.8 - CAP_YAW0;                               // giro que la deja de espaldas con el lado bordado a la vista
+
+  /* Paradas del recorrido: pieza, cara visible, giro acumulado y cuánto scroll dura (en alturas de pantalla) */
+  const STOPS = [
+    { o: 0, face: 0, yaw: 0,                  hold: 0.44, label: 'Frente' },
+    { o: 0, face: 1, yaw: PI,                 hold: 0.36, label: 'Espalda' },
+    { o: 1, face: 0, yaw: 2 * PI,             hold: 0.44, label: 'Frente' },
+    { o: 1, face: 1, yaw: 3 * PI,             hold: 0.34, label: 'Espalda' },
+    { o: 2, face: 0, yaw: 4 * PI,             hold: 0.44, label: 'Frente' },
+    { o: 2, face: 1, yaw: 5 * PI,             hold: 0.38, label: 'Espalda' },
+    { o: 3, face: 0, yaw: 6 * PI,             hold: 0.30, label: 'Aire' },
+    { o: 3, face: 1, yaw: 6 * PI + CAP_BACK,  hold: 0.30, label: 'Por atrás' },
+    { o: 4, face: 0, yaw: 8 * PI,             hold: 0.24, label: 'Fuego' },
+    { o: 5, face: 0, yaw: 10 * PI,            hold: 0.24, label: 'Tierra' },
+    { o: 6, face: 0, yaw: 12 * PI,            hold: 0.24, label: 'Agua' },
+    { o: 7, face: 0, yaw: 14 * PI,            hold: 0.30, label: 'Ceniza' },
+    { o: 8, face: 0, yaw: 14 * PI,            hold: 0.44, label: 'Frente' },
+    { o: 8, face: 1, yaw: 15 * PI,            hold: 0.44, label: 'Espalda' },
+    { o: 9, face: 0, yaw: 16 * PI,            hold: 0.44, label: 'Frente' },
+    { o: 9, face: 1, yaw: 17 * PI,            hold: 0.52, label: 'Espalda' },
+  ];
+  const fullTurn = (a, b) => OBJ[a.o].cap && OBJ[b.o].cap && a.o !== b.o && b.yaw - a.yaw > 4;
+  const moveLen = (a, b) => {
+    const ca = OBJ[a.o].cap, cb = OBJ[b.o].cap;
+    if (a.o === b.o) return ca ? 0.5 : 0.46;                         // giro frente-espalda
+    if (ca && cb) return fullTurn(a, b) ? 0.5 : 0.34;                // la gorra da la vuelta y cambia de color al pasar por atrás
+    return ca || cb ? 0.5 : 0.56;                                    // de una pieza a otra
+  };
+  const PACE = 1.35;                                                  // 1 = un tramo por pantalla de scroll (más alto = recorrido más lento)
+  const SEG = [];
+  let ULEN = 0;
+  STOPS.forEach((s, i) => {
+    s.u0 = ULEN; ULEN += s.hold * PACE;
+    SEG.push({ hold: true, i, a: s.u0, b: ULEN });
+    if (i < STOPS.length - 1) { const len = moveLen(s, STOPS[i + 1]) * PACE; SEG.push({ hold: false, i, a: ULEN, b: ULEN + len }); ULEN += len; }
+  });
+  const N_CH = 6;
+  const N_COL = 5;                                                    // las cinco piezas de la Colección 01; la sexta es la V1, ya a la venta
+  const CH_U0 = [], CH_U1 = [];
+  for (let c = 0; c < N_CH; c++) CH_U0[c] = STOPS.find(s => OBJ[s.o].ch === c).u0;
+  for (let c = 0; c < N_CH; c++) CH_U1[c] = c < N_CH - 1 ? CH_U0[c + 1] : ULEN;
+  /* Elemento (color de gorra) de cada parada, y primera parada de cada elemento */
+  const EL = STOPS.map(s => (OBJ[s.o].cap ? s.o - 3 : -1));
+  const STOP_OF_EL = [0, 1, 2, 3, 4].map(k => EL.indexOf(k));
+
+  /* Notas de ficha técnica por parada. Prendas: u,v sobre la foto de esa cara.
+     Gorras: a = ancla del modelo. */
+  const CAP_NOTE = ['Viento bordado tono sobre tono', 'Flamas bordadas en naranja', 'Curvas de nivel bordadas', 'Olas que corren hacia atrás', 'Flama bordada tono sobre tono'];
+  const capNotes = k => [{ a: 'emblema', t: 'Emblema al frente' }, { a: k === 4 ? 'flama' : 'lado', t: CAP_NOTE[k] }];
+  const NOTE_CFG = [
+    [{ u: 0.497, v: 0.18, t: 'Emblema en la capucha' }, { u: 0.69, v: 0.59, t: 'Trazos curvos de frente a espalda' }, { u: 0.655, v: 0.735, t: 'Bolsa con cierres' }],
+    [{ u: 0.655, v: 0.47, t: 'El trazo continúa en la espalda' }, { u: 0.80, v: 0.49, t: 'Cruza también las mangas' }],
+    [{ u: 0.645, v: 0.375, t: 'Emblema bordado tono sobre tono' }, { u: 0.50, v: 0.66, t: 'Felpa pesada con lavado vintage' }, { u: 0.16, v: 0.855, t: 'FLOWET en la manga' }],
+    [{ u: 0.50, v: 0.50, t: 'Espalda lisa' }],
+    [{ u: 0.468, v: 0.34, t: 'Cuatro botones metálicos plateados' }, { u: 0.625, v: 0.42, t: 'Emblema bordado en plata' }, { u: 0.775, v: 0.49, t: 'Estrellas que bajan por las mangas' }],
+    [{ u: 0.50, v: 0.53, t: 'Estrellas y órbitas en relieve plata' }, { u: 0.78, v: 0.50, t: 'El mapa baja por las mangas' }],
+    capNotes(0),
+    [{ a: 'atras', t: 'El bordado sigue por el costado' }],
+    capNotes(1), capNotes(2), capNotes(3), capNotes(4),
+    [{ u: 0.31, v: 0.28, t: 'Ondas del cuello hasta el bajo' }, { u: 0.745, v: 0.85, t: 'Emblema en el bajo' }],
+    [{ u: 0.70, v: 0.62, t: 'La onda cruza la espalda de lado a lado' }],
+    [{ u: 0.496, v: 0.427, t: 'flowet bordado en el pecho' }, { u: 0.50, v: 0.745, t: 'Bolsa canguro' }, { u: 0.855, v: 0.895, t: 'Puños acanalados' }],
+    [{ u: 0.50, v: 0.41, t: 'Engineered to Move' }, { u: 0.495, v: 0.775, t: 'Flowet Performance Lab' }],
+  ];
+
+  /* ---------- Elementos y estado ---------- */
+  const cvG = $('#gl'), cvB = $('#bg'), flat = $('#flat'), flatImg = $('#flatImg'), paperEl = $('#paper');
+  const chapEl = $('#coleccion'), stageEl = $('#stage'), heroCopy = $('.hero-copy'), heroH1 = $('.hero h1');
+  const chItems = $$('.ch'), specEls = $$('.specs'), railBtns = $$('.rail button');
+  const elBtns = $$('.els button'), elDescs = $$('.el-descs p');
+  const sheets = $$('.sheet'), viewBtns = $$('.sheet-views button'), PID = sheets.map(el => el.id.replace('ficha-', ''));
+  const counter = $('#counter'), colTitle = $('#col-title'), faceEl = $('#face'), nav = $('#nav'), hint = $('#hint');
+  const notesWrap = $('.notes'), leaders = $('#leaders'), NSVG = 'http://www.w3.org/2000/svg';
+  const tonedEls = $$('main [data-tone], footer[data-tone]');
+  const FOV = 28 * PI / 180, DIST = 7;
+  // La gorra se mira con un lente más largo (misma escala en pantalla, cámara tres veces más lejos): es volumen puro y con
+  // el lente corto la visera se venía encima; así sale como en una foto de producto, que es como están hechas las suyas.
+  const DIST_CAP = 21, FOV_CAP = 2 * Math.atan(Math.tan(FOV / 2) * DIST / DIST_CAP);
+  const S = {
+    W: innerWidth, H: innerHeight, CH: innerHeight, pad: 40, notesOn: false,
+    regS: null, regH: null, ppuS: 200, ppuH: 200,
+    yaw: 0, dYaw: 0, dPitch: 0, vy: 0, drag: false, lastDrag: -1e9, lastT: 0,
+    ptrT: [0, 0], ptrN: [0, 0], ptrIn: false, push: 0,
+    u: 0, mix: 0, oA: 0, oB: 0, paper: 0, inCh: 0, gvis: 1, wind: 0, lastY: scrollY,
+    near: 0, curCh: 0,
+    introT0: -1, intro: !RM, fade: RM ? 1 : 0, inflate: RM ? 1 : 0, scan: RM ? 9 : -9, dith: RM ? 0 : 1, introAmp: 0,
+    fb: false, cx: 0, cy: 0, sc: 1,
+    sheet: false, sh: 0, shSeen: false, snap: false, regP: null, ppuP: 200,     // ficha abierta, su animación y dónde vive la pieza con ella
+  };
+  const WCH = new Float32Array(N_CH), WST = new Float32Array(STOPS.length), WEL = new Float32Array(5);
+  chapEl.style.height = ((ULEN + 1) * 100).toFixed(1) + 'vh';
+  if (COARSE) hint.textContent = 'Desliza de lado para girar la prenda';
+
+  /* ---------- Notas ---------- */
+  const NOTES = [];
+  NOTE_CFG.forEach((list, si) => list.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'note';
+    const span = document.createElement('span');
+    span.textContent = c.t;
+    el.appendChild(span);
+    notesWrap.appendChild(el);
+    const g = document.createElementNS(NSVG, 'g');
+    g.setAttribute('class', 'leader');
+    g.style.opacity = '0';
+    const pl = document.createElementNS(NSVG, 'polyline');
+    const dot = document.createElementNS(NSVG, 'circle');
+    dot.setAttribute('r', '3.5');
+    g.append(pl, dot);
+    leaders.appendChild(g);
+    NOTES.push({ c, si, el, g, pl, dot, h: 0, on: false });
+  }));
+
+  /* ---------- WebGL2 ---------- */
+  const gl = cvG.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, depth: true });
+  const gb = cvB.getContext('webgl2', { antialias: false, alpha: false });
+
+  const VS_G = `#version 300 es
+precision highp float;
+in vec3 aPos; in vec3 aNrm; in vec2 aUV; in vec2 aDisp;
+uniform mat4 uMVP; uniform float uMorph;
+uniform float uMode; uniform float uInflate; uniform float uAmp; uniform float uTime;
+uniform float uPush; uniform float uAspect; uniform float uViewZ; uniform vec2 uPtr;
+out vec2 vUV; out vec2 vUVb; out vec3 vObj; out vec3 vN;
+void main(){
+  vec3 p = aPos, n = aNrm;
+  // La foto de espalda no tiene el mismo contorno que la de frente: cada vértice sabe a dónde va en la espalda
+  // y la malla cambia de una forma a la otra mientras la prenda pasa de canto.
+  vUVb = aUV + vec2(aDisp.x, -aDisp.y) * 0.5;
+  if (uMode < 0.5) {
+    p.xy += aDisp * uMorph;
+    // el volumen se infla desde plano, ondea como tela y cede bajo el cursor
+    p.z *= uInflate;
+    n = normalize(vec3(n.xy * max(uInflate, 0.02), n.z));
+    float w = 0.6 * sin(p.y * 5.0 + p.x * 1.6 - uTime * 2.6) + 0.4 * sin(p.x * 4.2 - p.y * 1.3 + uTime * 1.9);
+    p.z += w * uAmp;
+    vec4 c0 = uMVP * vec4(p, 1.0);
+    vec2 nd = (c0.xy / c0.w - uPtr) * vec2(uAspect, 1.0);
+    p.z -= uViewZ * exp(-dot(nd, nd) / 0.035) * uPush;
+  }
+  vUV = aUV; vObj = p; vN = n;
+  gl_Position = uMVP * vec4(p, 1.0);
+}`;
+
+  const FS_G = `#version 300 es
+precision highp float;
+in vec2 vUV; in vec2 vUVb; in vec3 vObj; in vec3 vN;
+uniform sampler2D uColF; uniform sampler2D uColB; uniform sampler2D uDnF; uniform sampler2D uDnB; uniform sampler2D uTile;
+uniform float uMode; uniform float uSel; uniform float uMix; uniform float uInflate; uniform float uAmp; uniform float uTime;
+uniform float uDith; uniform float uScan; uniform float uCell; uniform float uRel; uniform float uHi; uniform float uLo;
+uniform float uPush; uniform float uAspect; uniform float uViewZ;
+uniform vec2 uRes; uniform vec2 uPtr; uniform vec2 uDentK;
+uniform vec3 uEye; uniform vec3 uKey; uniform vec3 uK0f; uniform vec3 uK0b; uniform vec3 uRim; uniform vec3 uInside;
+uniform vec3 uFill; uniform vec3 uUp; uniform float uCrownV; uniform float uBump; uniform float uWeave;
+uniform vec4 uCap; uniform float uCapL; uniform vec4 uGr;
+out vec4 fragColor;
+const float BAY[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+float bayer(vec2 c){
+  int x = int(mod(c.x, 4.0)), y = int(mod(c.y, 4.0));
+  return (BAY[x + 4 * y] + 0.5) / 16.0;
+}
+vec3 unpre(vec4 t){ return t.rgb / max(t.a, 0.04); }
+void main(){
+  float th = bayer(floor(gl_FragCoord.xy / uCell));
+  // disolución en dither: cada celda pertenece a una de las dos piezas según su umbral
+  bool kill = (th < uMix) != (uSel > 0.5);
+  vec3 N0 = normalize(vN);
+  vec3 V = normalize(uEye - vObj);
+  vec3 base, N;
+  float L0;
+  bool inner = false;
+  float thr = 0.0, met = 0.0, grain = 0.0;
+  // derivadas de pantalla (para el relieve de la gorra): se piden antes de cualquier rama
+  vec2 dux = dFdx(vUV), duy = dFdy(vUV);
+  vec3 dpx = dFdx(vObj), dpy = dFdy(vObj);
+  if (uMode < 0.5) {
+    // Prenda: el frente y la espalda son dos fotos sobre la misma malla. Cada cara usa la suya y en el canto
+    // (donde la normal mira de lado) se funden: la unión es una sola superficie continua.
+    float wf = smoothstep(-0.22, 0.22, N0.z);
+    base = mix(unpre(texture(uColB, vUVb)), unpre(texture(uColF, vUV)), wf);
+    // relieve fino de la tela (pliegues, costuras, bordado)
+    float u2 = clamp(vUV.x, 0.002, 0.998) * 0.5;
+    vec2 sF = vec2(texture(uDnF, vec2(u2, vUV.y)).r, texture(uDnF, vec2(u2 + 0.5, vUV.y)).r) * 2.0 - 1.0;
+    float u3 = clamp(vUVb.x, 0.002, 0.998) * 0.5;
+    vec2 sB = vec2(texture(uDnB, vec2(u3, vUVb.y)).r, texture(uDnB, vec2(u3 + 0.5, vUVb.y)).r) * 2.0 - 1.0;
+    vec2 s = mix(sB, sF, wf) * 0.6 * uInflate;
+    // la onda de tela y el hundimiento bajo el cursor también inclinan la normal (mismas fases que en el vértice)
+    float wa = vObj.y * 5.0 + vObj.x * 1.6 - uTime * 2.6;
+    float wb = vObj.x * 4.2 - vObj.y * 1.3 + uTime * 1.9;
+    vec2 wg = uAmp * vec2(0.96 * cos(wa) + 1.68 * cos(wb), 3.0 * cos(wa) - 0.52 * cos(wb));
+    vec2 nd = ((gl_FragCoord.xy / uRes) * 2.0 - 1.0 - uPtr) * vec2(uAspect, 1.0);
+    vec2 dg = uViewZ * uPush * exp(-dot(nd, nd) / 0.035) * 57.14 * uDentK * nd;
+    N = normalize(N0 + vec3(abs(N0.z) * s - N0.z * (wg + dg), 0.0));
+    L0 = mix(dot(N, uK0b), dot(N, uK0f), wf);
+    // en el canto la foto se estiraría: ahí manda el grano de la propia tela
+    float side = 1.0 - smoothstep(0.30, 0.65, abs(N0.z));
+    vec3 aw = abs(N0);
+    float tl = mix(texture(uTile, vObj.zy * 4.0).r, texture(uTile, vObj.xz * 4.0).r, aw.y / max(aw.x + aw.y, 0.0001));
+    base *= 1.0 + side * (tl - 0.5) * 0.7;
+  } else {
+    // Gorra: modelo 3D con un atlas por color (la abertura trasera y las ventanas de la hebilla van en el alfa)
+    vec4 t = texture(uColF, vUV);
+    kill = kill || t.a < 0.5;
+    base = unpre(t);
+    // mapa de la gorra: R = relieve (costuras, pespuntes, ojales, bordado), G = hilo de bordado, B = metal
+    vec3 hm = texture(uColB, vUV).rgb;
+    float hx = texture(uColB, vUV + dux).r - hm.r, hy = texture(uColB, vUV + duy).r - hm.r;
+    thr = hm.g; met = hm.b;
+    // Coordenadas de la tela en cm, como está cortada de verdad: cada panel de la copa es una pieza plana con el hilo
+    // paralelo a su centro (por eso el tejido se corta en las costuras); visera, botón y fondo van en planta, la correa a lo largo.
+    vec2 q = (vObj.xz - vec2(0.0, uCap.z)) * uCap.w;
+    vec2 fuv, gx, gy;
+    if (vUV.y < uCrownV) {
+      float ta = (vUV.x * 2.0 - 1.0) * 3.14159265, aa = abs(ta);
+      float pc = (aa < uCap.x ? 0.5 * uCap.x : (aa < uCap.y ? 0.5 * (uCap.x + uCap.y) : 0.5 * (uCap.y + 3.14159265))) * sign(ta);
+      float pid = (aa < uCap.x ? 0.0 : (aa < uCap.y ? 1.0 : 2.0)) + (ta < 0.0 ? 3.0 : 0.0);
+      float rho = max(length(q), 0.001);
+      vec2 drho = vec2(dot(dpx.xz, q), dot(dpy.xz, q)) * uCap.w / rho;
+      vec2 dta = vec2(dux.x, duy.x) * 6.2831853;
+      vec2 dfl = vec2(dux.y, duy.y) * (-uCapL / uCrownV);
+      fuv = vec2(rho * (ta - pc) + pid * 1.37, (1.0 - vUV.y / uCrownV) * uCapL + pid * 2.11);
+      gx = vec2(drho.x * (ta - pc) + rho * dta.x, dfl.x);
+      gy = vec2(drho.y * (ta - pc) + rho * dta.y, dfl.y);
+    } else if (vUV.x > 0.63 && vUV.y < 0.70) {
+      fuv = (vUV - vec2(0.635, 0.60)) * vec2(33.0, 20.2);                // la correa mide 11.9 x 1.8 cm en su rectángulo del atlas
+      gx = dux * vec2(33.0, 20.2); gy = duy * vec2(33.0, 20.2);
+    } else {
+      fuv = q; gx = dpx.xz * uCap.w; gy = dpy.xz * uCap.w;
+    }
+    // Tela: relieve del tejido, veteado de los hilos y manchado suave del lavado (mosaico R, G, B)
+    vec2 fu = fuv * uGr.w, fgx = gx * uGr.w, fgy = gy * uGr.w;
+    vec3 d0 = textureGrad(uTile, fu, fgx, fgy).rgb;
+    float wx = textureGrad(uTile, fu + fgx, fgx, fgy).r - d0.r, wy = textureGrad(uTile, fu + fgy, fgx, fgy).r - d0.r;
+    float mo = (textureGrad(uTile, fu * 0.17 + 0.31, fgx * 0.17, fgy * 0.17).b - 0.5) * 5.26;
+    // una tela real varía a todas las escalas: entre el hilo y el manchado va una irregularidad de pocos milímetros,
+    // que es la que se alcanza a ver cuando la gorra está chica en pantalla
+    float mid = (textureGrad(uTile, fu * 0.23 + 0.57, fgx * 0.23, fgy * 0.23).g - 0.5) * 5.26;
+    grain = ((d0.r - 0.5) * 0.55 + (d0.g - 0.5) * 0.75) * 5.26 + 0.55 * mid;
+    // El bordado no es tela: su grano son las vetas del hilo, tendidas en diagonal
+    float tg = 0.0;
+    if (thr > 0.02) {
+      mat2 TM = mat2(1.55, -0.39, 2.68, 0.225);                         // gira 60 grados y estira a lo largo del hilo
+      tg = (textureGrad(uTile, TM * fu, TM * fgx, TM * fgy).g - 0.5) * 5.26;
+    }
+    // solo la copa se ve por dentro; visera, botón, correa y hebilla son piezas cerradas
+    inner = !gl_FrontFacing && vUV.y < uCrownV;
+    N = inner ? -N0 : N0;
+    if (!inner) {
+      // costuras y bordado tienen relieve, y el tejido también: la luz rasante lo delata, como en una tela de verdad
+      float fab = (1.0 - thr) * (1.0 - met);
+      vec3 r1 = cross(dpy, N), r2 = cross(N, dpx);
+      float det = dot(dpx, r1);
+      N = normalize(abs(det) * N - sign(det) * ((uBump * hx + uWeave * fab * wx) * r1 + (uBump * hy + uWeave * fab * wy) * r2));
+      float gg = mix(grain, tg * 3.0, thr);                             // en el bordado se ven las vetas del hilo
+      // el grano se nota más en las telas oscuras (la pelusa clara resalta) y casi nada en las claras, como en las fotos
+      float lumb = dot(base, vec3(0.3333));
+      // en tela clara el lavado se nota menos (si no, parece mancha)
+      base = base * (1.0 + (uGr.x * gg + uGr.z * (1.0 - 0.55 * lumb) * mo) * (1.0 - met)) + uGr.y * (1.0 - lumb) * grain * fab;
+    }
+    L0 = 0.0;
+  }
+  float fr = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0);
+  vec3 col;
+  if (uMode < 0.5) {
+    // Luz relativa a la de la foto: en la pose original no cambia nada; al girar, oscurece lo que se aparta de la luz
+    // y aclara con un tope suave lo que se acerca (la foto ya está bien expuesta).
+    float x = uRel * (dot(N, uKey) - L0);
+    float lit = x < 0.0 ? max(1.0 + x, uLo) : 1.0 + uHi * tanh(x / uHi);
+    vec3 Hh = normalize(uKey + V);
+    col = base * lit + uRim * fr + vec3(0.9, 0.95, 1.0) * pow(max(dot(N, Hh), 0.0), 24.0) * 0.05;
+  } else {
+    // Luz de estudio sobre la gorra: principal suave, relleno, cielo/suelo y la pelusa del algodón en el contorno
+    float dk = pow(clamp((dot(N, uKey) + 0.45) / 1.45, 0.0, 1.0), 1.05);
+    float df = clamp((dot(N, uFill) + 0.6) / 1.6, 0.0, 1.0);
+    float nv = clamp(dot(N, V), 0.0, 1.0);
+    float lc = (0.30 + 0.12 * (0.5 + 0.5 * dot(N, uUp)) + 0.52 * dk + 0.24 * df) * (0.90 + 0.10 * nv);
+    float nh = max(dot(N, normalize(uKey + V)), 0.0);
+    float sheen = pow(nh, 7.0);                                                  // brillo ancho y suave del algodón
+    // por dentro: forro liso y, abajo, la banda de sudor con su pespunte
+    float fb = 1.0 - vUV.y / uCrownV;
+    float band = mix(0.80, 1.0, smoothstep(0.215, 0.225, fb)) * (1.0 + 0.22 * exp(-pow((fb - 0.205) / 0.005, 2.0)));
+    // la pelusa del algodón en el contorno no es pareja: sigue el grano de la tela
+    col = base * lc + (base * 0.20 + 0.045) * fr * (1.0 + 0.35 * grain * (1.0 - met)) + (base * 0.10 + 0.034) * sheen;
+    col += thr * (base * 0.11 + 0.016) * pow(nh, 12.0);                           // el hilo de bordado brilla un poco más que la tela
+    vec3 mcol = base * (0.40 + 0.55 * lc) + vec3(1.0, 0.98, 0.94) * (0.50 * pow(nh, 42.0) + 0.10 * (1.0 - nv) * (1.0 - nv));
+    col = mix(col, mcol, met);                                                   // la hebilla es metal: brillo corto y canto claro
+    if (inner) col = uInside * (0.55 + 0.6 * lc) * band * (1.0 + 0.05 * grain);
+  }
+  // entrada: la pieza nace como dither de un bit y la línea de escaneo revela la tela
+  float lum = dot(base, vec3(0.3333));
+  float dz = uDith * step(uScan, vObj.y);
+  vec3 dcol = mix(vec3(0.020, 0.024, 0.039), vec3(0.45, 0.66, 0.78), step(th, lum * 1.7 + 0.12));
+  col = mix(col, dcol, dz);
+  float scan = (1.0 - smoothstep(0.0, 0.03, abs(vObj.y - uScan))) * uDith;
+  col += vec3(0.6, 0.88, 1.0) * scan * 0.9;
+  if (kill) discard;
+  fragColor = vec4(col, 1.0);
+}`;
+
+  const VS_B = `#version 300 es
+in vec2 aP;
+void main(){ gl_Position = vec4(aP, 0.0, 1.0); }`;
+
+  const FS_B = `#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform float uTime; uniform vec2 uPtr; uniform float uEnergy; uniform float uFade;
+uniform float uPaper; uniform vec2 uSpot; uniform float uCell;
+out vec4 fragColor;
+const float BAY[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+float bayer(vec2 c){
+  int x = int(mod(c.x, 4.0)), y = int(mod(c.y, 4.0));
+  return (BAY[x + 4 * y] + 0.5) / 16.0;
+}
+float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+float vn(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p){
+  float v = 0.0, a = 0.5;
+  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for (int i = 0; i < 4; i++) { v += a * vn(p); p = m * p; a *= 0.5; }
+  return v;
+}
+void main(){
+  vec2 px = gl_FragCoord.xy;
+  vec2 p = (px - 0.5 * uRes) / uRes.y;
+  float t = uTime * 0.06;
+  vec2 q = vec2(fbm(p * 1.3 + vec2(0.0, t)), fbm(p * 1.3 + vec2(4.1, -t)));
+  vec2 r = vec2(fbm(p * 1.9 + 2.2 * q + vec2(1.7, 9.2) + 0.3 * t), fbm(p * 1.9 + 2.2 * q + vec2(8.3, 2.8) - 0.2 * t));
+  float v = fbm(p * 1.2 + 2.0 * r);
+  vec2 pp = (uPtr - 0.5) * vec2(uRes.x / uRes.y, 1.0);
+  float dd = length(p - pp);
+  float glow = exp(-dd * dd * 6.0) * uEnergy;
+  float band = 0.5 + 0.5 * sin(p.y * 18.0 + 3.0 * v - uTime * 0.5);
+  v = mix(v, band, 0.18);
+  float th = bayer(floor(px / uCell));
+  // escena oscura: puntos de acero sobre tinta
+  float vig = 1.0 - smoothstep(0.15, 1.25, length(p));
+  float onD = step(th, clamp((v + 0.35 * glow) * vig, 0.0, 1.0));
+  vec3 dark = mix(vec3(0.020, 0.024, 0.039), vec3(0.10, 0.145, 0.21), onD) + vec3(0.45, 0.66, 0.78) * onD * exp(-dd * dd * 10.0) * uEnergy * 0.35;
+  // escena clara: papel hueso con nubes de punto gris
+  float onL = step(th, 0.05 + 0.36 * v + 0.25 * glow);
+  vec3 light = mix(vec3(0.929, 0.922, 0.894), vec3(0.835, 0.824, 0.788), onL);
+  // el papel avanza desde la prenda hacia fuera, también en dither
+  float m = clamp(uPaper * 2.9 - length(p - uSpot) * 1.15, 0.0, 1.0);
+  float lm = step(bayer(floor(px / (uCell * 2.0)) + 2.0), m);
+  vec3 c = mix(dark, light, lm);
+  fragColor = vec4(mix(vec3(0.020, 0.024, 0.039), c, uFade), 1.0);
+}`;
+
+  function sh(g, type, src) {
+    const s = g.createShader(type);
+    g.shaderSource(s, src); g.compileShader(s);
+    if (!g.getShaderParameter(s, g.COMPILE_STATUS)) { console.error(g.getShaderInfoLog(s)); return null; }
+    return s;
+  }
+  function prog(g, vs, fs, attribs) {
+    const a = sh(g, g.VERTEX_SHADER, vs), b = sh(g, g.FRAGMENT_SHADER, fs);
+    if (!a || !b) return null;
+    const p = g.createProgram();
+    g.attachShader(p, a); g.attachShader(p, b);
+    (attribs || []).forEach((n, i) => g.bindAttribLocation(p, i, n));
+    g.linkProgram(p);
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) { console.error(g.getProgramInfoLog(p)); return null; }
+    return p;
+  }
+  function uniforms(g, p, names) { const o = {}; names.forEach(n => { o[n] = g.getUniformLocation(p, n); }); return o; }
+
+  let G = null, BK = null, BLANK = null, ANISO = null, lastLight = null;
+  if (gl) {
+    const p = prog(gl, VS_G, FS_G, ['aPos', 'aNrm', 'aUV', 'aDisp']);
+    if (p) {
+      G = { p, u: uniforms(gl, p, ['uColF', 'uColB', 'uDnF', 'uDnB', 'uTile', 'uMVP', 'uMorph', 'uMode', 'uSel', 'uMix', 'uInflate', 'uAmp', 'uTime', 'uPush', 'uAspect', 'uViewZ', 'uPtr', 'uDith', 'uScan', 'uCell', 'uRel', 'uHi', 'uLo', 'uRes', 'uDentK', 'uEye', 'uKey', 'uK0f', 'uK0b', 'uRim', 'uInside', 'uFill', 'uUp', 'uCrownV', 'uBump', 'uWeave', 'uCap', 'uCapL', 'uGr']) };
+      // textura neutra para las unidades sin uso (gris medio = relieve plano)
+      BLANK = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, BLANK);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      ANISO = gl.getExtension('EXT_texture_filter_anisotropic');
+    }
+  }
+  if (gb) {
+    const p = prog(gb, VS_B, FS_B);
+    if (p) {
+      const vao = gb.createVertexArray();
+      gb.bindVertexArray(vao);
+      const b = gb.createBuffer();
+      gb.bindBuffer(gb.ARRAY_BUFFER, b);
+      gb.bufferData(gb.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gb.STATIC_DRAW);
+      const l = gb.getAttribLocation(p, 'aP');
+      gb.enableVertexAttribArray(l);
+      gb.vertexAttribPointer(l, 2, gb.FLOAT, false, 0, 0);
+      gb.bindVertexArray(null);
+      BK = { p, vao, u: uniforms(gb, p, ['uRes', 'uTime', 'uPtr', 'uEnergy', 'uFade', 'uPaper', 'uSpot', 'uCell']) };
+    }
+  }
+  function useFlat() {
+    if (S.fb) return;
+    S.fb = true;
+    flat.style.display = 'block';
+    cvG.style.display = 'none';
+  }
+  if (!G) useFlat();
+  cvG.addEventListener('webglcontextlost', e => { e.preventDefault(); G = null; useFlat(); layout(); });
+  cvB.addEventListener('webglcontextlost', e => { e.preventDefault(); BK = null; cvB.style.display = 'none'; lastLight = null; });
+
+  /* ---------- Piezas: malla + arte real ---------- */
+  let loading = 0, CAPMESH = null, WEAVE = null;
+  // Tela de la gorra: cuánto modula el color el tejido (proporcional y fijo), el manchado del lavado, mosaicos por cm y relieve
+  const GRAIN = [0.009, 0.010, 0.045, 1 / 5.0, 0.0014];
+  const AS = OBJ.map(o => ({ o, ready: false, failed: false, p: null, hi: null, mesh: null, tex: {}, inside: [0.1, 0.1, 0.1] }));
+  const netErr = msg => { const e = new Error(msg); e.net = true; return e; };
+
+  function loadImg(url) {
+    const direct = () => new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => rej(netErr('No cargó ' + url));
+      im.src = url;
+    });
+    if (!window.fetch || location.protocol === 'file:') return direct();
+    return fetch(url).then(r => { if (!r.ok) throw new Error('http'); return r.blob(); })
+      .then(b => new Promise((res, rej) => {
+        const ou = URL.createObjectURL(b), im = new Image();
+        im.onload = () => { im._ou = ou; im._blob = b; res(im); };
+        im.onerror = () => { URL.revokeObjectURL(ou); rej(new Error('blob')); };
+        im.src = ou;
+      }))
+      .catch(direct);
+  }
+  const getJSON = url => fetch(url).then(r => { if (!r.ok) throw netErr('http ' + r.status); return r.json(); });
+  /* Si el navegador no deja usar la imagen en WebGL (página dentro de un marco aislado), se decodifican los mismos
+     bytes como ImageBitmap; y si tampoco se puede, la página muestra la foto plana de cada pieza. */
+  const isSec = e => !!e && /Security|tainted|insecure|cross-origin/i.test(String(e.name) + ' ' + String(e.message));
+  const toBitmap = (im, premul) => (im && im._blob && self.createImageBitmap)
+    ? createImageBitmap(im._blob, { premultiplyAlpha: premul ? 'premultiply' : 'none', colorSpaceConversion: 'none' })
+    : Promise.reject(new Error('sin respaldo'));
+  const release = im => { if (im && im._ou) { URL.revokeObjectURL(im._ou); im._ou = null; } };
+
+  /* opt: premul = color con alfa premultiplicado, mip = con mipmaps, repeat = se repite (grano de tela) */
+  function makeTex(src, opt) {
+    const tx = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!opt.premul);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    } catch (err) {
+      gl.deleteTexture(tx);
+      throw err;
+    } finally {
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    }
+    const wrap = opt.repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+    if (opt.mip) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, opt.mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    if (opt.mip && ANISO) gl.texParameterf(gl.TEXTURE_2D, ANISO.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ANISO.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    return tx;
+  }
+  function loadTex(url, opt) {
+    let im0 = null;
+    return loadImg(url)
+      .then(im => { im0 = im; return makeTex(im, opt); })
+      .catch(err => { if (!isSec(err) || !im0) throw err; return toBitmap(im0, opt.premul).then(b => makeTex(b, opt)); })
+      .then(tx => { release(im0); return tx; }, err => { release(im0); throw err; });
+  }
+  const COL = { premul: 1, mip: 1 }, DN = {}, TILE = { mip: 1, repeat: 1 };
+
+  const b64 = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
+  /* data: x,y,z, nx,ny,nz, u,v, dx,dy por vértice */
+  function meshVAO(data, idx) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 40, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 40, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 40, 24);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 40, 32);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, n: idx.length };
+  }
+  /* Prenda: el archivo trae la silueta triangulada y la altura de cada vértice. El frente (z = +h) y la espalda
+     (z = -h) comparten los vértices del contorno, así que el volumen cierra sin costura ni rendija. */
+  function garmentMesh(J) {
+    const q = new Uint16Array(b64(J.v)), dq = new Int16Array(b64(J.d)), tri = new Uint16Array(b64(J.i)), nv = J.nv, nt = J.nt;
+    const X = new Float32Array(nv), Y = new Float32Array(nv), Hh = new Float32Array(nv), back = new Int32Array(nv);
+    const DX = new Float32Array(nv), DY = new Float32Array(nv), kd = 2 / J.T / 16;
+    let n2 = nv;
+    for (let i = 0; i < nv; i++) {
+      X[i] = q[3 * i] / 65535 * 2 - 1; Y[i] = 1 - q[3 * i + 1] / 65535 * 2; Hh[i] = q[3 * i + 2] / 65535 * J.hmax;
+      DX[i] = dq[2 * i] * kd; DY[i] = -dq[2 * i + 1] * kd;
+      back[i] = q[3 * i + 2] === 0 ? i : n2++;
+    }
+    const src = new Int32Array(n2);                                     // vértice original de cada copia
+    for (let i = 0; i < nv; i++) { src[i] = i; src[back[i]] = i; }
+    const pos = new Float32Array(n2 * 3), nor = new Float32Array(n2 * 3), idx = new Uint16Array(nt * 6);
+    for (let i = 0; i < nv; i++) {
+      pos[3 * i] = X[i]; pos[3 * i + 1] = Y[i]; pos[3 * i + 2] = Hh[i];
+      const j = back[i];
+      if (j !== i) { pos[3 * j] = X[i]; pos[3 * j + 1] = Y[i]; pos[3 * j + 2] = -Hh[i]; }
+    }
+    for (let t = 0; t < nt; t++) {
+      const a = tri[3 * t], b = tri[3 * t + 1], c = tri[3 * t + 2];
+      idx.set([a, b, c, back[a], back[c], back[b]], 6 * t);
+    }
+    for (let t = 0; t < idx.length; t += 3) {                           // normales ponderadas por área
+      const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+      const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+      const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      nor[a] += nx; nor[a + 1] += ny; nor[a + 2] += nz;
+      nor[b] += nx; nor[b + 1] += ny; nor[b + 2] += nz;
+      nor[c] += nx; nor[c + 1] += ny; nor[c + 2] += nz;
+    }
+    const data = new Float32Array(n2 * 10);
+    for (let i = 0; i < n2; i++) {
+      const l = Math.hypot(nor[3 * i], nor[3 * i + 1], nor[3 * i + 2]) || 1;
+      data.set([pos[3 * i], pos[3 * i + 1], pos[3 * i + 2], nor[3 * i] / l, nor[3 * i + 1] / l, nor[3 * i + 2] / l, (pos[3 * i] + 1) / 2, (1 - pos[3 * i + 1]) / 2, DX[src[i]], DY[src[i]]], 10 * i);
+    }
+    return Object.assign(meshVAO(data, idx), { X, Y, H: Hh, DX, DY, tri, nt });
+  }
+  /* Altura del volumen en un punto de la foto de frente (k = 0) o de espalda (k = 1), para anclar las notas */
+  function heightAt(m, x, y, k) {
+    const px = i => m.X[i] + k * m.DX[i], py = i => m.Y[i] + k * m.DY[i];
+    for (let t = 0; t < m.nt; t++) {
+      const a = m.tri[3 * t], b = m.tri[3 * t + 1], c = m.tri[3 * t + 2];
+      const xa = px(a), ya = py(a), xb = px(b), yb = py(b), xc = px(c), yc = py(c);
+      const d = (yb - yc) * (xa - xc) + (xc - xb) * (ya - yc);
+      if (!d) continue;
+      const w0 = ((yb - yc) * (x - xc) + (xc - xb) * (y - yc)) / d;
+      const w1 = ((yc - ya) * (x - xc) + (xa - xc) * (y - yc)) / d;
+      const w2 = 1 - w0 - w1;
+      if (w0 >= 0 && w1 >= 0 && w2 >= 0) return w0 * m.H[a] + w1 * m.H[b] + w2 * m.H[c];
+    }
+    return 0;
+  }
+  /* Gorra: posiciones en cm cuantizadas. Gira sobre el eje vertical que pasa por el centro de su planta, y `off`
+     la deja centrada en pantalla en la pose de reposo. */
+  function capMesh(J) {
+    const p = new Uint16Array(b64(J.p)), n = new Int8Array(b64(J.n)), t = new Uint16Array(b64(J.t)), idx = new Uint16Array(b64(J.i));
+    const ax = [(J.bmin[0] + J.bmax[0]) / 2, J.ctr[1], (J.bmin[2] + J.bmax[2]) / 2];
+    const data = new Float32Array(J.nv * 10);
+    for (let i = 0; i < J.nv; i++) {
+      for (let k = 0; k < 3; k++) {
+        data[10 * i + k] = (J.bmin[k] + p[3 * i + k] / 65535 * (J.bmax[k] - J.bmin[k]) - ax[k]) * J.upc;
+        data[10 * i + 3 + k] = n[3 * i + k] / 127;
+      }
+      data[10 * i + 6] = t[2 * i] / 65535; data[10 * i + 7] = t[2 * i + 1] / 65535;
+    }
+    const anchors = {};
+    Object.keys(J.anchors).forEach(k => { const a = J.anchors[k]; anchors[k] = { p: [0, 1, 2].map(i => (a[i] - ax[i]) * J.upc), n: a.slice(3) }; });
+    const off = mv4(mm(rxM(CAP_PITCH0), ryM(CAP_YAW0)), [(ax[0] - J.ctr[0]) * J.upc, 0, (ax[2] - J.ctr[2]) * J.upc, 0]);
+    // para el tejido: costuras de los paneles (rad), eje de la copa en la malla y cm por unidad
+    return Object.assign(meshVAO(data, idx), { anchors, off, col: J.col, crownV: J.crown_v, fab: [J.ths, J.thm, -ax[2] * J.upc, 1 / J.upc], len: J.len });
+  }
+
+  function loadObj(i) {
+    const A = AS[i], o = A.o, T = 'tex/';
+    if (A.p) return A.p;
+    if (S.fb || !G) { A.p = Promise.resolve(A); return A.p; }
+    const job = o.cap
+      ? Promise.all([CAPMESH || (CAPMESH = getJSON(T + 'cap.mesh.json').then(capMesh)), loadTex(T + 'cap-' + o.id + '.atlas.webp', COL),
+        loadTex(T + 'cap-' + o.id + '.h.webp', { mip: 1 }), WEAVE || (WEAVE = loadTex(T + 'cap.weave.webp', TILE))])
+        .then(r => { A.mesh = r[0]; A.tex = { f: r[1], b: r[2], tile: r[3] }; A.inside = r[0].col[o.id].inside; })
+      : Promise.all([getJSON(T + o.id + '.mesh.json').then(garmentMesh), loadTex(T + o.id + '-f.webp', COL), loadTex(T + o.id + '-b.webp', COL),
+        loadTex(T + o.id + '-f.dn.webp', DN), loadTex(T + o.id + '-b.dn.webp', DN), loadTex(T + o.id + '.tile.webp', TILE)])
+        .then(r => { A.mesh = r[0]; A.tex = { f: r[1], b: r[2], dnf: r[3], dnb: r[4], tile: r[5] }; });
+    A.p = job.then(() => { A.ready = true; }, err => {
+      console.warn('Pieza no disponible:', o.id, err && err.message);
+      A.failed = true;
+      if (!(err && err.net)) { useFlat(); layout(); }                   // si falta un archivo, esa pieza enseña su foto; lo demás no tiene arreglo en WebGL
+    }).then(() => A);
+    return A.p;
+  }
+  /* En pantallas grandes o de alta densidad la textura de 1024 se queda corta: se cambia por la grande */
+  const wantHi = () => !S.fb && 2 * S.ppuS * S.dpr > 1100;
+  function loadHi(i) {
+    const A = AS[i];
+    A.hi = Promise.all(['f', 'b'].map(k => loadTex('tex/' + A.o.id + '-' + k + '.hi.webp', COL)
+      .then(tx => { const old = A.tex[k]; A.tex[k] = tx; gl.deleteTexture(old); })))
+      .catch(() => {});
+    return A.hi;
+  }
+  function pump() {
+    while (loading < 2) {
+      // primero lo que se ve ahora y lo que sigue; después el resto en orden de recorrido
+      const want = [];
+      [S.near, S.near + 1, S.near - 1, S.near + 2].forEach(i => { const s = STOPS[i]; if (s) want.push(s.o); });
+      const order = want.concat(OBJ.map((o, i) => i));
+      const next = order.find(i => !AS[i].p);
+      if (next !== undefined) { loading++; loadObj(next).then(() => { loading--; pump(); }); continue; }
+      const hi = wantHi() ? order.find(i => !OBJ[i].cap && AS[i].ready && !AS[i].hi) : undefined;
+      if (hi === undefined) return;
+      loading++;
+      loadHi(hi).then(() => { loading--; pump(); });
+    }
+  }
+
+  /* ---------- Matrices (column-major) ---------- */
+  const persp = (fy, asp, n, f) => { const t = 1 / Math.tan(fy / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; };
+  const trans = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+  const scl = s => [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1];
+  const rxM = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; };
+  const ryM = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; };
+  const mm = (a, b) => {
+    const o = new Array(16).fill(0);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      let s = 0;
+      for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+      o[c * 4 + r] = s;
+    }
+    return o;
+  };
+  const mv4 = (m, v) => [
+    m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12] * v[3],
+    m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13] * v[3],
+    m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14] * v[3],
+    m[3] * v[0] + m[7] * v[1] + m[11] * v[2] + m[15] * v[3]];
+  const rtv = (m, v) => [
+    m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
+    m[4] * v[0] + m[5] * v[1] + m[6] * v[2],
+    m[8] * v[0] + m[9] * v[1] + m[10] * v[2]];
+  const nrm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+  /* ---------- Layout: dónde vive la prenda en el hero y en la escena ---------- */
+  function fitPPU(reg, list) {
+    let p = Infinity;
+    for (const o of list) p = Math.min(p, (reg.x1 - reg.x0) / (o.w * o.k), (reg.y1 - reg.y0) / (o.h * o.k));
+    return Math.max(40, p);
+  }
+  const GARMENTS = OBJ.filter(o => !o.cap);
+  const FILL0 = nrm([0.80, 0.10, 0.50]);                                // luz de relleno de la gorra
+  const capKey = K => nrm([K[0] + 0.18, K[1] + 0.02, K[2] + 0.05]);     // la gorra lleva una luz más frontal y pareja, como en sus fotos
+  const KEY0 = nrm([-0.5, 0.6, 0.75]);                                  // luz de reposo: con ella la pieza se ve como en su foto
+  function layout() {
+    const W = S.W, H = S.H, pad = clamp(0.04 * W, 20, 56);
+    S.pad = pad;
+    const portrait = MQ_STACK.matches;
+    const compact = !portrait && H < 560;                           // teléfono acostado
+    // las gorras son más chicas que las prendas; en teléfono se acercan un poco
+    OBJ.forEach(o => { if (o.cap) o.k = portrait ? 0.80 : 0.78; });
+    S.notesOn = !portrait && W >= 1100 && H >= 600 && !S.fb;
+    notesWrap.style.display = S.notesOn ? '' : 'none';
+    if (portrait) {
+      const stH = stageEl.clientHeight || H;
+      let chH = 0;
+      chItems.forEach(el => { chH = Math.max(chH, el.offsetHeight); });
+      const chTop = stH - 92 - chH;
+      S.regS = { x0: pad, x1: W - pad, y0: 108, y1: Math.max(108 + 140, chTop - 14) };
+      S.regH = { x0: pad, x1: W - pad, y0: 72, y1: Math.max(72 + 140, heroCopy.offsetTop - 14) };
+      S.regP = { x0: pad, x1: W - pad, y0: 100, y1: Math.max(100 + 120, 0.42 * stH - 12) };      // la ficha ocupa de 42% hacia abajo
+    } else {
+      const colR = pad + Math.min((compact ? 0.44 : 0.36) * W, 520);
+      S.regS = compact
+        ? { x0: colR + 24, x1: W - pad, y0: 92, y1: H - 62 }
+        : { x0: colR + 24, x1: W - pad - (S.notesOn ? 216 : 0), y0: 124, y1: H - 128 };
+      S.regH = { x0: Math.min(pad + heroH1.offsetWidth + 48, 0.5 * W), x1: W - pad - 24, y0: compact ? 72 : 96, y1: H - (compact ? 28 : 96) };
+    }
+    if (!portrait) S.regP = S.regS;
+    S.ppuS = fitPPU(S.regS, GARMENTS);
+    S.ppuP = fitPPU(S.regP, GARMENTS);
+    if (loading < 2) setTimeout(pump, 0);
+    S.ppuH = fitPPU(S.regH, [OBJ[0]]);                                 // en el hero solo vive la Flow Panel
+    NOTES.forEach(n => { n.h = 0; });
+  }
+  function resize() {
+    S.W = innerWidth; S.H = innerHeight;
+    // alto del lienzo fijo (100lvh): en móvil no cambia cuando la barra del navegador aparece o se esconde
+    S.CH = cvB.clientHeight || cvG.clientHeight || flat.clientHeight || S.H;
+    S.dpr = Math.max(1, Math.min(devicePixelRatio || 1, 2, Math.sqrt(6.5e6 / Math.max(1, S.W * S.CH))));
+    const gw = Math.round(S.W * S.dpr), gh = Math.round(S.CH * S.dpr);
+    if (cvG.width !== gw || cvG.height !== gh) { cvG.width = gw; cvG.height = gh; }
+    const bdpr = COARSE ? 1 : Math.min(devicePixelRatio || 1, 1.25);
+    const bw = Math.round(S.W * bdpr), bh = Math.round(S.CH * bdpr);
+    if (cvB.width !== bw || cvB.height !== bh) { cvB.width = bw; cvB.height = bh; }
+    layout();
+  }
+
+  /* ---------- Recorrido ---------- */
+  function locate(u) {
+    let seg = SEG[SEG.length - 1];
+    for (const s of SEG) { if (u <= s.b) { seg = s; break; } }
+    if (seg.hold) return { i: seg.i, j: seg.i, t: 0 };
+    return { i: seg.i, j: seg.i + 1, t: clamp((u - seg.a) / (seg.b - seg.a), 0, 1) };
+  }
+  function goU(u) {
+    const top = chapEl.getBoundingClientRect().top + scrollY;
+    const range = chapEl.offsetHeight - stageEl.clientHeight;
+    window.scrollTo({ top: top + range * (u / ULEN) + 2, behavior: RM ? 'auto' : 'smooth' });
+  }
+
+  function finishIntro() {
+    if (!S.intro) return;
+    S.intro = false; S.inflate = 1; S.fade = 1; S.scan = 9; S.dith = 0; S.introAmp = 0;
+  }
+  /* Centro de una parada, y salto directo a ella (sin animación ni giro) */
+  const stopMid = i => { const g = SEG.find(x => x.hold && x.i === i); return (g.a + g.b) / 2; };
+  function jumpU(u) {
+    const de = document.documentElement, prev = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';
+    const top = chapEl.getBoundingClientRect().top + scrollY;
+    window.scrollTo(0, top + (chapEl.offsetHeight - stageEl.clientHeight) * (u / ULEN));
+    de.style.scrollBehavior = prev;
+    S.snap = true;
+    finishIntro();
+  }
+  /* Ficha de una pieza (tallas y detalles). Vive dentro de la escena: al pasar a otra pieza, cambia con ella. */
+  function openProduct(c, focus) {
+    if (c < 0) return;
+    const here = S.inCh > 0.5 && OBJ[STOPS[S.near].o].ch === c;
+    if (!here) jumpU(stopMid(STOPS.findIndex(st => OBJ[st.o].ch === c)));
+    S.sheet = true; S.shSeen = false;
+    if (focus) setTimeout(() => { const h = sheets[c].querySelector('h3'); if (h) h.focus({ preventScroll: true }); }, 140);
+  }
+  function closeSheet(focus) {
+    if (!S.sheet) return;
+    S.sheet = false;
+    if (focus) setTimeout(() => { const a = chItems[S.curCh].querySelector('.more'); if (a) a.focus({ preventScroll: true }); }, 140);
+  }
+  /* La dirección de la página nombra la ficha abierta (#gorra, #core...), para poder mandar el enlace de una pieza.
+     Se cambia sin añadir pasos al historial; al cerrar se quita sin navegar a "#", que subiría la página al inicio. */
+  function setHash(pid) {
+    const base = location.href.split('#')[0];
+    try {
+      if (pid) { if (location.hash !== '#' + pid) location.replace(base + '#' + pid); }
+      else if (location.hash) history.replaceState(history.state, '', base);
+    } catch (err) { /* sin acceso al historial: la ficha funciona igual */ }
+  }
+  function route() {
+    const id = location.hash.slice(1).replace(/^ficha-/, '');
+    if (id === lastPid) return;                                       // es el cambio que acaba de escribir la propia página
+    const c = PID.indexOf(id);
+    if (c >= 0) openProduct(c, false); else if (S.sheet && !id) closeSheet(false);
+  }
+
+  /* ---------- Dibujo ---------- */
+  function bind(unit, tex) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex || BLANK); }
+  /* Pose de una pieza: las prendas giran sobre su eje; la gorra parte de la pose de la foto y gira como en un torno */
+  function pose(i, P, yawE, pitch, ox, oy, KEY) {
+    const A = AS[i], cap = OBJ[i].cap;
+    let off = cap && A.mesh ? A.mesh.off : [0, 0, 0];
+    let R = cap ? mm(rxM(pitch + CAP_PITCH0), ryM(yawE + CAP_YAW0)) : mm(rxM(pitch), ryM(yawE));
+    const dist = cap ? DIST_CAP : DIST;
+    if (cap) {
+      // La gorra no está en el eje de la cámara: se la gira lo justo para verla como si lo estuviera.
+      // Así su pose de reposo es la de la foto esté donde esté en pantalla (escritorio o teléfono).
+      const Q = mm(ryM(-Math.atan2(ox, dist)), rxM(Math.asin(oy / Math.hypot(ox, oy, dist))));
+      R = mm(Q, R); off = mv4(Q, [off[0], off[1], off[2], 0]);
+      P = persp(FOV_CAP, S.W / S.CH, dist - 4, dist + 4);
+    }
+    const M = mm(trans(ox, oy, 0), mm(scl(S.sc), mm(trans(off[0], off[1], off[2]), R)));
+    const k0 = cap ? rtv(mm(rxM(CAP_PITCH0), ryM(CAP_YAW0)), KEY0) : KEY0;
+    const eyeO = rtv(R, [-ox / S.sc - off[0], -oy / S.sc - off[1], dist / S.sc - off[2]]);
+    return {
+      MVP: mm(P, mm(trans(0, 0, -dist), M)), eyeO,
+      morph: cap ? 0 : sstep(0.3, -0.3, nrm(eyeO)[2]),                // 0 = contorno del frente, 1 = el de la espalda
+      keyO: rtv(R, cap ? capKey(KEY) : KEY), k0f: k0, k0b: cap ? k0 : [-KEY0[0], KEY0[1], -KEY0[2]],
+      fillO: rtv(R, FILL0), upO: rtv(R, [0, 1, 0]),
+    };
+  }
+  function drawObj(i, sel, pz) {
+    const A = AS[i], o = OBJ[i], u = G.u;
+    if (!A.ready) return;
+    gl.uniformMatrix4fv(u.uMVP, false, pz.MVP);
+    gl.uniform1f(u.uMode, o.cap ? 1 : 0);
+    gl.uniform1f(u.uMorph, pz.morph);
+    gl.uniform1f(u.uSel, sel);
+    gl.uniform1f(u.uRel, o.rel); gl.uniform1f(u.uHi, o.hi); gl.uniform1f(u.uLo, o.cap ? 0.5 : 0.32);
+    gl.uniform1f(u.uViewZ, pz.eyeO[2] >= 0 ? 1 : -1);
+    gl.uniform3fv(u.uEye, pz.eyeO); gl.uniform3fv(u.uKey, pz.keyO); gl.uniform3fv(u.uK0f, pz.k0f); gl.uniform3fv(u.uK0b, pz.k0b);
+    gl.uniform3fv(u.uInside, A.inside);
+    gl.uniform3fv(u.uFill, pz.fillO); gl.uniform3fv(u.uUp, pz.upO);
+    gl.uniform1f(u.uCrownV, o.cap ? A.mesh.crownV : 0); gl.uniform1f(u.uBump, 0.017); gl.uniform1f(u.uWeave, GRAIN[4]);
+    if (o.cap) { gl.uniform4fv(u.uCap, A.mesh.fab); gl.uniform1f(u.uCapL, A.mesh.len); gl.uniform4f(u.uGr, GRAIN[0], GRAIN[1], GRAIN[2], GRAIN[3]); }
+    if (o.cap) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE);    // la gorra es una lámina: se ve por dentro
+    bind(0, A.tex.f); bind(1, A.tex.b); bind(2, A.tex.dnf); bind(3, A.tex.dnb); bind(4, A.tex.tile);
+    gl.bindVertexArray(A.mesh.vao);
+    gl.drawElements(gl.TRIANGLES, A.mesh.n, gl.UNSIGNED_SHORT, 0);
+  }
+  function drawScene(t, pA, pB, dentK) {
+    const u = G.u, same = S.oA === S.oB;
+    gl.viewport(0, 0, cvG.width, cvG.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LESS);
+    gl.disable(gl.BLEND);
+    gl.frontFace(gl.CCW);
+    gl.cullFace(gl.BACK);
+    gl.useProgram(G.p);
+    gl.uniform1i(u.uColF, 0); gl.uniform1i(u.uColB, 1); gl.uniform1i(u.uDnF, 2); gl.uniform1i(u.uDnB, 3); gl.uniform1i(u.uTile, 4);
+    gl.uniform1f(u.uMix, same ? 0 : S.mix);
+    gl.uniform1f(u.uInflate, S.inflate);
+    gl.uniform1f(u.uAmp, S.amp);
+    gl.uniform1f(u.uTime, t);
+    gl.uniform1f(u.uPush, S.push * 0.045);
+    gl.uniform1f(u.uAspect, S.W / S.CH);
+    gl.uniform2f(u.uPtr, S.ptrN[0], S.ptrN[1]);
+    gl.uniform2f(u.uRes, cvG.width, cvG.height);
+    gl.uniform2f(u.uDentK, dentK[0], dentK[1]);
+    gl.uniform1f(u.uDith, S.dith);
+    gl.uniform1f(u.uScan, S.scan);
+    gl.uniform1f(u.uCell, Math.max(2, Math.round(1.6 * S.dpr)));
+    const rim = 0.34 * (1 - S.paper);
+    gl.uniform3f(u.uRim, 0.62 * rim, 0.85 * rim, 0.94 * rim);
+    // Al cambiar de pieza se dibujan las dos: cada celda del dither es de una o de la otra
+    if (same || S.mix < 1) drawObj(S.oA, 0, pA);
+    if (!same && S.mix > 0) drawObj(S.oB, 1, pB);
+    gl.bindVertexArray(null);
+  }
+  let flatKey = '';
+  function drawFlat(yawE) {
+    const o = OBJ[S.mix < 0.5 ? S.oA : S.oB];
+    const back = !o.cap && Math.cos(yawE) < 0;
+    const id = o.cap ? 'cap-' + o.id : o.id + (back ? '-b' : '-f');
+    if (id !== flatKey) { flatKey = id; flatImg.src = 'tex/' + id + '.webp'; }
+    const size = 2 * S.ppu * o.k;
+    flatImg.style.width = size.toFixed(0) + 'px';
+    flatImg.style.height = size.toFixed(0) + 'px';
+    // la espalda está guardada en el marco del frente: se voltea para verla como es
+    flatImg.style.transform = `translate3d(${(S.cx - size / 2).toFixed(1)}px, ${(S.cy - size / 2).toFixed(1)}px, 0)${back ? ' scaleX(-1)' : ''}`;
+    flat.style.opacity = S.gvis.toFixed(3);
+  }
+  function drawBg(t) {
+    gb.viewport(0, 0, cvB.width, cvB.height);
+    gb.useProgram(BK.p);
+    gb.bindVertexArray(BK.vao);
+    gb.uniform2f(BK.u.uRes, cvB.width, cvB.height);
+    gb.uniform1f(BK.u.uTime, t);
+    gb.uniform2f(BK.u.uPtr, (S.ptrN[0] + 1) / 2, (S.ptrN[1] + 1) / 2);
+    gb.uniform1f(BK.u.uEnergy, S.push);
+    gb.uniform1f(BK.u.uFade, S.bgFade);
+    gb.uniform1f(BK.u.uPaper, S.paper);
+    gb.uniform2f(BK.u.uSpot, (S.cx - S.W / 2) / S.CH, (S.CH / 2 - S.cy) / S.CH);
+    gb.uniform1f(BK.u.uCell, 2);
+    gb.drawArrays(gb.TRIANGLES, 0, 3);
+  }
+
+  /* ---------- Interfaz de la escena ---------- */
+  let lastCounter = '', lastFace = '', lastNav = '', lastPid = '';
+  /* Escribe en el DOM solo si el valor cambió */
+  const MEMO = new WeakMap();
+  function put(el, key, val, fn) {
+    let m = MEMO.get(el);
+    if (!m) { m = {}; MEMO.set(el, m); }
+    if (m[key] !== val) { m[key] = val; fn(val); }
+  }
+  function updateUI() {
+    const shOn = S.sheet && S.inCh > 0.5;
+    chItems.forEach((el, c) => {
+      const w = WCH[c] * S.inCh * (1 - S.sh);
+      put(el, 'inert', S.sheet, v => { el.inert = v; });
+      put(el, 'o', w.toFixed(3), v => { el.style.opacity = v; });
+      put(el, 'dy', ((1 - WCH[c]) * 12).toFixed(1) + 'px', v => { el.style.setProperty('--dy', v); });
+      put(el, 'on', w > 0.5, v => { el.classList.toggle('is-on', v); });
+    });
+    specEls.forEach((el, c) => put(el, 'o', (WCH[c] * S.inCh).toFixed(3), v => { el.style.opacity = v; }));
+    elDescs.forEach((el, k) => put(el, 'o', WEL[k].toFixed(3), v => { el.style.opacity = v; }));
+    elBtns.forEach((b, k) => put(b, 'cur', EL[S.near] === k ? 'true' : 'false', v => { b.setAttribute('aria-current', v); }));
+    sheets.forEach((el, c) => put(el, 'open', shOn && c === S.curCh, v => { el.classList.toggle('is-open', v); }));
+    viewBtns.forEach(b => {
+      const on = b.dataset.stop !== undefined ? +b.dataset.stop === S.near : (EL[S.near] === +b.dataset.el && S.near !== 7);
+      put(b, 'pr', on ? 'true' : 'false', v => { b.setAttribute('aria-pressed', v); });
+    });
+    // la dirección sigue a la ficha abierta, para poder mandar el enlace de una pieza
+    const pid = shOn ? PID[S.curCh] : '';
+    if (pid !== lastPid) { lastPid = pid; setHash(pid); }
+    railBtns.forEach((b, c) => {
+      put(b, 'cur', c === S.curCh ? 'true' : 'false', v => { b.setAttribute('aria-current', v); });
+      put(b, 'p', clamp((S.u - CH_U0[c]) / (CH_U1[c] - CH_U0[c]), 0, 1).toFixed(3), v => { b.style.setProperty('--p', v); });
+    });
+    const ct = S.curCh < N_COL ? String(S.curCh + 1).padStart(2, '0') + ' / 0' + N_COL : 'MX$899';
+    if (ct !== lastCounter) { counter.textContent = ct; lastCounter = ct; colTitle.textContent = S.curCh < N_COL ? 'Colección 01' : 'Disponible ahora'; }
+    const fl = STOPS[S.near].label;
+    if (fl !== lastFace) { faceEl.textContent = fl; lastFace = fl; }
+    const light = S.paper > 0.5;
+    if (light !== lastLight) { stageEl.classList.toggle('light', light); if (!BK) paperEl.style.opacity = light ? '1' : '0'; lastLight = light; }
+    // la barra toma el tema de lo que tiene debajo
+    let th = 'dark';
+    for (const el of tonedEls) {
+      const r = el.getBoundingClientRect();
+      if (r.top <= 30 && r.bottom > 30) { th = el.dataset.tone === 'stage' ? (light ? 'light' : 'dark') : el.dataset.tone; break; }
+    }
+    if (th !== lastNav) { nav.classList.toggle('light', th === 'light'); lastNav = th; }
+    put(nav, 'solid', scrollY > 40, v => { nav.classList.toggle('solid', v); });
+  }
+
+  /* Ancla de una nota en espacio de objeto: posición sobre el volumen y hacia dónde mira esa zona */
+  function anchorOf(n) {
+    const st = STOPS[n.si], A = AS[st.o];
+    if (n.P || !A.ready) return;
+    if (n.c.a) { const a = A.mesh.anchors[n.c.a]; n.P = a.p; n.N = a.n; return; }
+    // la foto de espalda se ve espejada desde el frente del objeto
+    const x = st.face ? 1 - 2 * n.c.u : 2 * n.c.u - 1, y = 1 - 2 * n.c.v, h = heightAt(A.mesh, x, y, st.face);
+    n.P = [x, y, st.face ? -h : h]; n.N = [0, 0, st.face ? -1 : 1];
+  }
+  function updateNotes(pA, pB) {
+    if (!S.notesOn) return;
+    const vis = [];
+    for (const n of NOTES) {
+      const st = STOPS[n.si], cap = OBJ[st.o].cap;
+      const pz = st.o === S.oA ? pA : (st.o === S.oB ? pB : null);
+      let w = pz ? WST[n.si] * S.inCh : 0;
+      if (w > 0.01) { anchorOf(n); if (!n.P) w = 0; }
+      if (w > 0.01) {
+        const e = nrm(pz.eyeO), f = n.N[0] * e[0] + n.N[1] * e[1] + n.N[2] * e[2];
+        w *= cap ? sstep(0.25, 0.55, f) : sstep(0.78, 0.94, f);
+      }
+      if (w < 0.01) {
+        if (n.on) { n.el.style.opacity = '0'; n.g.style.opacity = '0'; n.on = false; }
+        continue;
+      }
+      const c = mv4(pz.MVP, [n.P[0], n.P[1], n.P[2] * (cap ? 1 : S.inflate), 1]);
+      vis.push({ n, w, ax: (c[0] / c[3] * 0.5 + 0.5) * S.W, ay: (0.5 - c[1] / c[3] * 0.5) * S.CH });
+    }
+    vis.sort((a, b) => a.ay - b.ay);
+    const lx = S.W - S.pad - 184;
+    let prev = 150;
+    for (const v of vis) {
+      const n = v.n;
+      if (!n.h) n.h = n.el.offsetHeight || 40;
+      let ly = Math.max(v.ay - n.h - 10, prev + 16);
+      ly = Math.min(ly, S.H - 170 - n.h);
+      prev = ly + n.h;
+      n.el.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
+      n.el.style.opacity = v.w.toFixed(3);
+      const yl = ly + n.h - 0.5;
+      n.pl.setAttribute('points', `${v.ax.toFixed(1)},${v.ay.toFixed(1)} ${(lx - 28).toFixed(1)},${yl.toFixed(1)} ${lx.toFixed(1)},${yl.toFixed(1)}`);
+      n.dot.setAttribute('cx', v.ax.toFixed(1));
+      n.dot.setAttribute('cy', v.ay.toFixed(1));
+      n.g.style.opacity = v.w.toFixed(3);
+      n.on = true;
+    }
+  }
+
+  /* ---------- Bucle principal ---------- */
+  const T0 = performance.now();
+  function step(now) {
+    const tp = (now - T0) / 1000, t = RM ? 0 : tp;
+    const dt = clamp((now - (S.lastT || now)) / 1000, 0, 0.1);
+    S.lastT = now;
+    const kf = r => 1 - Math.exp(-r * dt);                              // factor de suavizado independiente de los fps
+
+    // Entrada: silueta en dither, escaneo que revela la tela y volumen que se infla
+    S.bgFade = RM ? 1 : sstep(0.05, 1.0, tp);
+    if (S.intro) {
+      const first = AS[0];
+      if (S.introT0 < 0 && (first.ready || S.fb)) S.introT0 = tp;
+      if (S.introT0 >= 0) {
+        const ti = tp - S.introT0;
+        S.fade = sstep(0.0, 0.45, ti);
+        S.inflate = ease5(clamp((ti - 0.7) / 1.9, 0, 1));
+        S.scan = ti < 0.55 ? -9 : (ti < 2.6 ? lerp(-1.12, 1.12, (ti - 0.55) / 2.05) : 9);
+        S.dith = ti < 2.6 ? 1 : 0;
+        S.introAmp = 0.03 * (1 - sstep(1.2, 3.0, ti));
+        if (ti > 3.0) finishIntro();
+      }
+      if (first.failed && tp > 1.5) finishIntro();
+    }
+
+    // Scroll -> posición en el recorrido
+    const rc = chapEl.getBoundingClientRect();
+    const range = Math.max(1, rc.height - (stageEl.clientHeight || S.H));
+    S.u = clamp(-rc.top / range, 0, 1) * ULEN;
+    const lc = locate(S.u), A = STOPS[lc.i], B = STOPS[lc.j], tt = lc.t;
+    const e = RM ? (tt < 0.5 ? 0 : 1) : ease5(tt);
+    const same = A.o === B.o;
+    S.oA = A.o; S.oB = B.o;
+    // entre gorras, el color cambia justo cuando la gorra pasa de espaldas
+    const mw = fullTurn(A, B) ? [0.42, 0.58] : [0.3, 0.7];
+    S.mix = same ? 0 : (RM ? (tt < 0.5 ? 0 : 1) : sstep(mw[0], mw[1], tt));
+    let yawT = lerp(A.yaw, B.yaw, e);
+    if (!same && A.yaw === B.yaw && !RM) yawT += 0.42 * Math.sin(PI * e);       // vaivén al cambiar de color
+    S.yaw = RM || S.snap ? yawT : lerp(S.yaw, yawT, kf(13));
+    if (S.snap) { S.dYaw = 0; S.vy = 0; S.snap = false; }
+    S.paper = lerp(OBJ[A.o].paper, OBJ[B.o].paper, RM ? (tt < 0.5 ? 0 : 1) : sstep(0.28, 0.72, tt));
+    const near = tt < 0.5 ? lc.i : lc.j;
+    if (near !== S.near) { S.near = near; pump(); }
+    S.curCh = OBJ[STOPS[near].o].ch;
+    WCH.fill(0); WST.fill(0); WEL.fill(0);
+    const cA = OBJ[A.o].ch, cB = OBJ[B.o].ch;
+    if (lc.i === lc.j) { WCH[cA] = 1; WST[lc.i] = 1; }
+    else {
+      WST[lc.i] = 1 - sstep(0.02, 0.22, tt); WST[lc.j] = sstep(0.8, 0.98, tt);
+      if (cA === cB) WCH[cA] = 1; else { WCH[cA] = 1 - sstep(0.05, 0.4, tt); WCH[cB] = sstep(0.6, 0.95, tt); }
+    }
+    const eA = EL[lc.i], eB = EL[lc.j];
+    if (eA >= 0) WEL[eA] = (lc.i === lc.j || eA === eB) ? 1 : 1 - sstep(0.1, 0.45, tt);
+    if (eB >= 0 && eB !== eA) WEL[eB] = sstep(0.55, 0.9, tt);
+
+    S.inCh = clamp((0.45 * S.H - rc.top) / (0.25 * S.H), 0, 1) * clamp((rc.bottom - 0.6 * S.H) / (0.25 * S.H), 0, 1);
+    S.gvis = clamp((rc.bottom - 0.2 * S.H) / (0.5 * S.H), 0, 1);
+    const live = rc.bottom > 0;            // después de la colección las capas fijas quedan tapadas
+
+    // Arrastre con inercia; vuelve solo a su sitio para no romper el recorrido
+    const sy = scrollY, dv = Math.abs(sy - S.lastY), sv = dt > 0 ? dv / dt : 0;   // px/s
+    S.lastY = sy;
+    S.wind = lerp(S.wind, clamp(sv / 2400, 0, 1), kf(7.5));
+    if (!S.drag) {
+      S.dYaw += S.vy * dt; S.vy *= Math.exp(-5 * dt);
+      if (now - S.lastDrag > 1600 || dv > 2) {
+        const home = 2 * PI * Math.round(S.dYaw / (2 * PI));
+        S.dYaw = lerp(S.dYaw, home, kf(dv > 2 ? 7.5 : 3));
+        S.dPitch = lerp(S.dPitch, 0, kf(3.6));
+      }
+    }
+    S.ptrN[0] = lerp(S.ptrN[0], S.ptrT[0], kf(12));
+    S.ptrN[1] = lerp(S.ptrN[1], S.ptrT[1], kf(12));
+    S.push = lerp(S.push, S.ptrIn ? 1 : 0, kf(3));
+    S.amp = (RM ? 0 : 0.004) + 0.02 * S.wind + S.introAmp;
+
+    // Ficha: se cierra sola al salir de la colección; con ella abierta la pieza se recoloca (en teléfono, arriba)
+    if (S.sheet) { if (S.inCh > 0.5) S.shSeen = true; else if (S.shSeen && S.inCh < 0.02) closeSheet(false); }
+    S.sh = RM ? (S.sheet ? 1 : 0) : lerp(S.sh, S.sheet ? 1 : 0, kf(9));
+    // Colocación: del hero a la escena
+    const ia = S.inCh, rH = S.regH, rS = S.regS, rP = S.regP || rS;
+    S.cx = lerp((rH.x0 + rH.x1) / 2, lerp((rS.x0 + rS.x1) / 2, (rP.x0 + rP.x1) / 2, S.sh), ia);
+    S.cy = lerp((rH.y0 + rH.y1) / 2, lerp((rS.y0 + rS.y1) / 2, (rP.y0 + rP.y1) / 2, S.sh), ia);
+    S.ppu = lerp(S.ppuH, lerp(S.ppuS, S.ppuP, S.sh), ia);
+    const ppw = S.CH / (2 * DIST * Math.tan(FOV / 2));
+    const kk = lerp(OBJ[S.oA].k, OBJ[S.oB].k, S.mix);
+    S.sc = S.ppu * kk / ppw;
+    const ox = (S.cx - S.W / 2) / ppw, oy = (S.CH / 2 - S.cy) / ppw;
+    const yawE = S.yaw + S.dYaw + (RM ? 0 : 0.14 * Math.sin(t * 0.4) + S.ptrN[0] * 0.12 * S.push);
+    const pitch = 0.035 + S.dPitch + (RM ? 0 : 0.025 * Math.sin(t * 0.31) - S.ptrN[1] * 0.07 * S.push);
+    const P = persp(FOV, S.W / S.CH, 3, 14);
+    const KEY = nrm([-0.5 + S.ptrN[0] * 0.3 * S.push, 0.6 + S.ptrN[1] * 0.25 * S.push, 0.75]);
+    const pA = pose(S.oA, P, yawE, pitch, ox, oy, KEY);
+    const pB = S.oB === S.oA ? pA : pose(S.oB, P, yawE, pitch, ox, oy, KEY);
+
+    if (live) {
+      if (!S.fb) {
+        cvG.style.opacity = (S.gvis * S.fade).toFixed(3);
+        const fk = S.sc / (DIST * Math.tan(FOV / 2));
+        if (G && S.gvis > 0.01) drawScene(t, pA, pB, [fk * Math.cos(yawE), fk]);
+        const lost = AS[S.mix < 0.5 ? S.oA : S.oB].failed;               // una pieza que no cargó enseña su foto
+        put(flat, 'd', lost ? 'block' : 'none', v => { flat.style.display = v; });
+        if (lost) drawFlat(yawE);
+      } else drawFlat(yawE);
+      if (BK) drawBg(t);
+    }
+    updateUI();
+    updateNotes(pA, pB);
+  }
+  function frame(now) {
+    try { step(now); } catch (err) { fail(err); return; }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Interacción ---------- */
+  let drag = null;
+  addEventListener('pointerdown', e => {
+    if (!e.target.closest || e.target.closest('a,button,.sheet') || !e.target.closest('.hero,.stage')) return;
+    const touch = e.pointerType === 'touch';
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: !touch, touch };
+    if (drag.on) { S.drag = true; S.vy = 0; }
+  });
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'touch') {
+      S.ptrT = [e.clientX / S.W * 2 - 1, 1 - e.clientY / S.CH * 2];
+      S.ptrIn = true;
+    }
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dyy = e.clientY - drag.y;
+    if (!drag.on) {
+      // en táctil el gesto vertical es del scroll; solo el horizontal gira la prenda
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dyy) * 1.3) { drag.on = true; S.drag = true; S.vy = 0; drag.x = e.clientX; drag.y = e.clientY; drag.t = performance.now(); }
+      else if (Math.abs(dyy) > 14) drag = null;
+      return;
+    }
+    const tn = performance.now(), de = Math.max((tn - drag.t) / 1000, 1 / 240);
+    drag.x = e.clientX; drag.y = e.clientY; drag.t = tn;
+    S.dYaw += dx * 0.009;
+    if (!drag.touch) S.dPitch = clamp(S.dPitch + dyy * 0.004, -0.4, 0.4);
+    S.vy = lerp(S.vy, clamp(dx * 0.009 / de, -14, 14) * 0.6, 0.5);         // rad/s para la inercia al soltar
+    S.lastDrag = tn;
+  }, { passive: true });
+  const endDrag = () => { drag = null; S.drag = false; S.lastDrag = performance.now(); };
+  addEventListener('pointerup', endDrag);
+  addEventListener('pointercancel', endDrag);
+  window.addEventListener('mouseout', e => { if (!e.relatedTarget) S.ptrIn = false; });
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev =>
+    addEventListener(ev, () => { if (S.intro && S.introT0 >= 0) finishIntro(); }, { passive: true }));
+  railBtns.forEach(b => b.addEventListener('click', () => goU(CH_U0[+b.dataset.go])));
+  chItems.forEach((el, c) => el.addEventListener('focusin', () => { if (WCH[c] * S.inCh < 0.5) goU(CH_U0[c]); }));
+  elBtns.forEach(b => b.addEventListener('click', () => goU(STOPS[STOP_OF_EL[+b.dataset.el]].u0)));
+  $$('[data-open]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openProduct(PID.indexOf(a.dataset.open), true); }));
+  $$('.sheet-close').forEach(b => b.addEventListener('click', () => closeSheet(true)));
+  viewBtns.forEach(b => b.addEventListener('click', () => goU(stopMid(b.dataset.stop !== undefined ? +b.dataset.stop : STOP_OF_EL[+b.dataset.el]))));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) closeSheet(true); });
+  addEventListener('hashchange', route);
+  $$('a[href^="#"]:not([data-open])').forEach(a => a.addEventListener('click', e => {
+    const tgt = document.getElementById(a.getAttribute('href').slice(1));
+    if (!tgt) return;
+    e.preventDefault();
+    const dy = tgt.getBoundingClientRect().top;
+    if (RM || Math.abs(dy) > 2.5 * S.H) { const de = document.documentElement, prev = de.style.scrollBehavior; de.style.scrollBehavior = 'auto'; window.scrollTo(0, dy + scrollY); de.style.scrollBehavior = prev; S.snap = true; finishIntro(); }
+    else window.scrollTo({ top: dy + scrollY, behavior: 'smooth' });
+    if (!tgt.hasAttribute('tabindex')) tgt.setAttribute('tabindex', '-1');
+    tgt.focus({ preventScroll: true });
+  }));
+  addEventListener('resize', resize);
+  if (MQ_STACK.addEventListener) MQ_STACK.addEventListener('change', resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+
+  /* ---------- Arranque ---------- */
+  if (window.__FLOWET_DEBUG) window.__FLOWET_DEBUG = { S, STOPS, SEG, ULEN, AS, pose, persp, FOV, DIST, GRAIN };      // solo para las pruebas automáticas
+  resize();
+  route();
+  if (RM) finishIntro(); else setTimeout(finishIntro, 9000);
+  pump();
+  requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
