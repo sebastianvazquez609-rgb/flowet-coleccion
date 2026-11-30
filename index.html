@@ -1,11 +1,27 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05060A">
-<meta name="description" content="FlowET Clothing, Colección 01: cinco piezas y una sola idea, movimiento. Flow Panel, Core, Astral, Gorra y Wave Motion, con tallas y detalles de cada una.">
-<title>FlowET Clothing — Colección 01</title>
+<title>FLOWET CLOTHING — Hoodie V1 y Colección 01</title>
+<meta name="description" content="Streetwear de Ciudad de México. La Hoodie V1 Performance ya está disponible: MX$899 y envío a todo México. Mira en 3D la Colección 01 de FLOWET CLOTHING.">
+<!-- Esta página vive dentro de www.flowet.clothing: Google la indexa como parte de esa página y no por separado -->
+<meta name="googlebot" content="noindex, indexifembedded">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FLOWET CLOTHING">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://www.flowet.clothing/">
+<meta property="og:title" content="FLOWET CLOTHING — Hoodie V1 y Colección 01">
+<meta property="og:description" content="La Hoodie V1 Performance ya está disponible: MX$899 y envío a todo México. Mira en 3D la Colección 01.">
+<meta property="og:image" content="https://sebastianvazquez609-rgb.github.io/flowet-coleccion/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hoodie V1 Performance negra junto al logotipo de FLOWET CLOTHING">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
@@ -21,14 +37,18 @@
   --slate:#37475E;
   --pad:clamp(20px,4vw,56px);
   --font:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --bar:0px;
 }
 /* Cada bloque con tema lee estas variables; .light las invierte */
 .themed{--fg:var(--paper);--mu:var(--mute);--ac:var(--ice);--ln:var(--line);--base:var(--ink)}
-.themed.light{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:rgba(11,12,16,.16);--base:var(--paper)}
+.themed.light{--fg:#0B0C10;--mu:#4D5159;--ac:var(--slate);--ln:rgba(11,12,16,.16);--base:var(--paper)}
 
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0;padding:0}
-html{background:var(--ink);color:var(--paper);color-scheme:dark;scroll-behavior:smooth}
+html{background:var(--ink);color:var(--paper);color-scheme:dark;scroll-behavior:smooth;scrollbar-gutter:stable}
+/* con una ficha abierta la página no se mueve (solo la ficha); al arrastrar la prenda no se selecciona texto */
+html.lock body{overflow:hidden}                              /* en body, no en html: así la escena fija sigue fija */
+html.dragging,html.dragging *{-webkit-user-select:none;user-select:none;cursor:grabbing}
 body{font-family:var(--font);font-size:16px;line-height:1.5;background:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 ul,ol{list-style:none}
@@ -41,6 +61,8 @@ p,li{text-wrap:pretty}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:fixed;left:16px;top:-80px;z-index:60;padding:10px 16px;border-radius:999px;background:var(--ice);color:var(--ink);font-weight:600;text-decoration:none}
 .skip:focus{top:16px}
+/* Datos que faltan: se ven a propósito para que nada salga publicado sin llenarse */
+.pend{background:none;color:var(--ac,var(--ice));font-weight:600;text-decoration:underline dashed 1px;text-underline-offset:3px}
 
 /* Capas fijas: campo de dither, prenda 3D y, si no hay WebGL2, la imagen plana */
 #bg,#gl,#flat{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;pointer-events:none}
@@ -51,13 +73,14 @@ p,li{text-wrap:pretty}
 #flat img{position:absolute;left:0;top:0;display:block}
 
 /* Navegación */
-.nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px var(--pad);color:var(--fg);border-bottom:1px solid transparent;transition:background-color .35s,border-color .35s,color .35s}
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:10px var(--pad);color:var(--fg);border-bottom:1px solid transparent;transition:background-color .35s,border-color .35s,color .35s}
 .nav.solid{background:rgba(5,6,10,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--ln)}
 .nav.light.solid{background:rgba(237,235,228,.8)}
-.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font-stretch:125%;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:12px;min-height:44px;color:inherit;text-decoration:none;font-stretch:125%;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 .emb{display:block;width:30px;height:auto;fill:currentColor}
 .nav ul{display:flex;gap:clamp(18px,2.6vw,36px);font-size:14px}
-.nav ul a{color:var(--mu);text-decoration:none;transition:color .2s}
+/* área táctil de 44 x 44 sin mover el texto */
+.nav ul a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 8px;margin:0 -8px;color:var(--mu);text-decoration:none;transition:color .2s}
 .nav ul a:hover{color:var(--fg)}
 
 /* Hero */
@@ -72,12 +95,17 @@ p,li{text-wrap:pretty}
 .btn.primary:hover{background:#c4ebfb;border-color:#c4ebfb;color:var(--ink)}
 .hint{position:absolute;right:var(--pad);bottom:clamp(40px,9vh,104px);display:flex;align-items:center;gap:14px;font-size:14px;color:var(--mute)}
 .hint::before{content:"";width:56px;height:1px;background:currentColor}
+/* Acceso directo a la pieza que ya se vende */
+.drop{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-bottom:26px;padding:0 18px 0 15px;border-radius:999px;border:1px solid rgba(237,235,228,.24);font-size:14px;font-weight:600;color:var(--paper);text-decoration:none;transition:border-color .25s,color .25s}
+.drop::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ice)}
+.drop:hover{border-color:var(--ice);color:var(--ice)}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 @media (prefers-reduced-motion:no-preference){
   .hero-copy>*{animation:rise 1s cubic-bezier(.2,.7,.2,1) .25s both}
-  .hero-copy>*:nth-child(2){animation-delay:.37s}
-  .hero-copy>*:nth-child(3){animation-delay:.47s}
-  .hero-copy>*:nth-child(4){animation-delay:.6s}
+  .hero-copy>*:nth-child(2){animation-delay:.33s}
+  .hero-copy>*:nth-child(3){animation-delay:.43s}
+  .hero-copy>*:nth-child(4){animation-delay:.53s}
+  .hero-copy>*:nth-child(5){animation-delay:.64s}
 }
 
 /* Franja */
@@ -95,21 +123,29 @@ p,li{text-wrap:pretty}
 .stage-title{font-weight:600}
 .meter{display:flex;gap:16px;color:var(--mu);font-variant-numeric:tabular-nums;transition:color .35s}
 .meter #face{min-width:7ch;text-align:right;color:var(--fg);transition:color .35s}
-.ch{position:absolute;left:var(--pad);top:50%;z-index:3;width:min(36vw,520px);opacity:0;transform:translateY(calc(-50% + var(--dy,0px)));pointer-events:none}
+/* la columna de texto se centra entre el encabezado de la escena y las pestañas: nunca las toca */
+.ch{position:absolute;left:var(--pad);top:132px;bottom:186px;z-index:3;width:min(36vw,520px);display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(var(--dy,0px));pointer-events:none}
 .ch.is-on{pointer-events:auto}
 .ch h2{font-size:clamp(40px,5vw,84px);line-height:.9}
 .kind{margin-top:14px;font-size:15px;color:var(--mu);transition:color .35s}
 .desc{margin-top:18px;font-size:clamp(16px,1.2vw,19px);color:var(--mu);max-width:36ch;transition:color .35s}
 .status{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--ac);transition:color .35s}
 .status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.ch-cta{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
-.more{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--mu);font-size:14px;font-weight:600;color:var(--fg);text-decoration:none;transition:color .25s,border-color .25s}
+.ch-cta{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.more{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--mu);font-size:14px;font-weight:600;color:var(--fg);text-decoration:none;transition:color .25s,border-color .25s,background-color .25s}
 .more:hover{border-color:var(--ac);color:var(--ac)}
+/* acción principal de una pieza que aún no sale: lleno, con el color del texto de la escena */
+.more.strong{background:var(--fg);border-color:var(--fg);color:var(--base)}
+.more.strong:hover{background:var(--ac);border-color:var(--ac);color:var(--base)}
+.ch-cta .btn{min-height:44px;padding:0 22px}
+.stage.light .btn.primary{background:#0B0C10;border-color:#0B0C10;color:var(--paper)}
+.stage.light .btn.primary:hover{background:var(--slate);border-color:var(--slate)}
+.ship-line{margin-top:12px;font-size:14px;color:var(--mu);transition:color .35s}
 .facts{display:none}
 .still{display:block;width:min(100%,520px);height:auto;margin-top:24px}
 .js .still{display:none}
 .els{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
-.els button{min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--ln);font-size:14px;color:var(--mu);transition:color .25s,border-color .25s}
+.els button{min-height:44px;padding:0 15px;border-radius:999px;border:1px solid var(--ln);font-size:14px;color:var(--mu);transition:color .25s,border-color .25s}
 .els button:hover{color:var(--fg)}
 .els button[aria-current="true"]{border-color:var(--ac);color:var(--fg)}
 .el-descs{position:relative;margin-top:16px;min-height:3.2em}
@@ -125,33 +161,63 @@ p,li{text-wrap:pretty}
 .specs div{padding:14px 16px 0 0}
 .specs dt{font-size:13px;color:var(--mu);transition:color .35s}
 .specs dd{margin-top:4px;font-size:clamp(15px,1.25vw,18px);font-weight:600}
-/* Ficha de la pieza: la columna de texto se convierte en tallas y detalles; la prenda sigue a la vista y se puede girar */
-.sheet{--ln2:rgba(237,235,228,.26);position:absolute;left:0;top:132px;bottom:198px;z-index:5;width:calc(var(--pad) + min(36vw,520px) + 40px);padding:0 40px 0 var(--pad);overflow-y:auto;scrollbar-width:thin;background:linear-gradient(90deg,rgba(5,6,10,.6) 78%,rgba(5,6,10,0));scrollbar-color:var(--ln) transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent);opacity:0;visibility:hidden;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .3s cubic-bezier(.2,.7,.2,1),visibility 0s .3s}
-.sheet.is-open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .3s .08s,transform .3s cubic-bezier(.2,.7,.2,1) .08s}
-.sheet::after{content:"";display:block;height:30px}
-.stage.light .sheet{--ln2:rgba(11,12,16,.2);background:linear-gradient(90deg,rgba(237,235,228,.62) 78%,rgba(237,235,228,0))}
-.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+/* Ficha de la pieza (tallas y detalles): un panel completo, de alto a alto, con su propio scroll y la página quieta.
+   En escritorio ocupa la columna de texto y la prenda sigue a la vista y se puede girar; en teléfono sube desde abajo. */
+.sheet{--ln2:rgba(237,235,228,.2);--pbg:#05060A;position:absolute;left:0;top:var(--navh,64px);bottom:0;z-index:5;width:calc(var(--pad) + min(36vw,520px) + 40px);background:var(--pbg);border-right:1px solid var(--ln2);opacity:0;visibility:hidden;transform:translateX(-18px);pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.2,.7,.2,1),visibility 0s .35s}
+/* el scroll va en una capa interior sin fondo propio (un contenedor con scroll y fondo sólido sobre WebGL se pinta mal en Chrome móvil) */
+.sheet-in{position:relative;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 40px 48px var(--pad);scrollbar-width:thin;scrollbar-color:var(--ln2) transparent}
+.sheet.is-open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .3s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.stage.light .sheet{--ln2:rgba(11,12,16,.16);--pbg:#EDEBE4}
+.sheet-head{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-right:-40px;padding:24px 40px 16px 0;background:var(--pbg);border-bottom:1px solid var(--ln2)}
 .sheet-head>div{min-width:0;overflow-wrap:anywhere}
 .sheet h3{font-size:clamp(28px,2.7vw,44px);line-height:.95;text-transform:uppercase}
 .sheet-kind{margin-top:8px;font-size:14px;color:var(--mu);transition:color .35s}
-.sheet-close{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ln2,var(--ln));font-size:14px;color:var(--mu);transition:color .25s,border-color .25s}
-.sheet-close:hover{color:var(--fg);border-color:var(--ac)}
+.sheet-close{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 13px;border-radius:999px;border:1px solid var(--ln2);font-size:14px;font-weight:600;color:var(--fg);transition:color .25s,border-color .25s}
+.sheet-close svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.6;fill:none}
+.sheet-close:hover{color:var(--ac);border-color:var(--ac)}
 .sheet-views{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
-.sheet-views button{min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--ln2,var(--ln));font-size:14px;color:var(--mu);transition:color .25s,border-color .25s}
+.sheet-views button{min-height:44px;padding:0 15px;border-radius:999px;border:1px solid var(--ln2);font-size:14px;color:var(--mu);transition:color .25s,border-color .25s}
 .sheet-views button:hover{color:var(--fg)}
 .sheet-views button[aria-pressed="true"]{border-color:var(--ac);color:var(--fg)}
-.sheet h4{margin-top:26px;font-size:13px;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.5;color:var(--mu);transition:color .35s}
+.sheet h4{margin-top:28px;font-size:13px;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.5;color:var(--mu);transition:color .35s}
 .sizes{margin-top:8px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-block:1px solid var(--ln2,var(--ln))}
 .sizes li{padding:13px 0;font-size:clamp(20px,1.7vw,26px);font-weight:700;font-stretch:112%;line-height:1}
-.sizes li+li{padding-left:16px;border-left:1px solid var(--ln2,var(--ln))}
+/* Tabla de medidas: tallas S a XL en columnas; CH, M, G y EG solo como equivalencia */
+.measure{width:100%;margin-top:8px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.measure th:first-child{width:34%}
+.measure th,.measure td{padding:11px 0;border-bottom:1px solid var(--ln2);text-align:right;font-weight:600;font-size:15px}
+.measure th:first-child{text-align:left;font-weight:400;font-size:14px;color:var(--mu)}
+.measure thead th{padding-top:4px;border-bottom-color:var(--fg);font-size:clamp(19px,1.6vw,24px);font-weight:700;font-stretch:112%;line-height:1}
+.measure thead th:first-child{font-size:14px;font-stretch:100%}
+.measure td.eq{font-weight:400;color:var(--mu)}
+.measure td.pend{text-decoration:none;font-weight:400}
 .sheet-note{margin-top:12px;font-size:14px;color:var(--mu);transition:color .35s}
 .det{margin-top:8px;border-top:1px solid var(--ln2,var(--ln))}
 .det div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:16px;padding:10px 0;border-bottom:1px solid var(--ln2,var(--ln))}
 .det dt{font-size:14px;color:var(--mu);transition:color .35s}
 .det dd{font-size:15px;font-weight:600}
-.sheet-buy{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
-.sheet-price{font-size:clamp(22px,1.9vw,28px);font-weight:700;font-stretch:112%;line-height:1}
-.shop-more{margin-top:24px}
+/* Compra (V1) y aviso (piezas que aún no salen): misma caja, entre dos filetes */
+.sheet-buy,.notify{margin-top:22px;padding:20px 0;display:grid;gap:12px;justify-items:start;border-block:1px solid var(--ln2)}
+.sheet-price{font-size:clamp(26px,2.2vw,34px);font-weight:700;font-stretch:112%;line-height:1;font-variant-numeric:tabular-nums}
+.sheet-buy .ship-line{margin-top:0}
+.sheet-buy .btn{min-height:48px}
+.notify{justify-items:stretch}
+.notify-title{font-size:clamp(18px,1.5vw,22px);font-weight:700;font-stretch:112%;line-height:1.1}
+.notify-sub{font-size:14px;color:var(--mu)}
+.notify-row{display:flex;gap:8px}
+.notify input[type=text]{flex:1;min-width:0;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--ln2);background:transparent;color:var(--fg);font:inherit;font-size:16px}
+.notify input[type=text]::placeholder{color:var(--mu);opacity:1}
+.notify input[type=text]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.notify .btn{min-height:48px;padding:0 22px;flex:none}
+.notify .btn[disabled]{opacity:.55;cursor:progress}
+.notify-ok{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mu);cursor:pointer}
+.notify-ok input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--fg)}
+.notify-ok a{color:var(--fg)}
+.notify-msg{font-size:14px;color:var(--fg)}
+.notify-msg:empty{display:none}
+.notify-msg.err{padding-left:12px;border-left:2px solid var(--ac)}
+.notify.done .notify-row,.notify.done .notify-ok,.notify.done .notify-sub{display:none}
+.shop-more{margin-top:8px}
 .sheet-foot{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;font-size:14px}
 .sheet-foot a{color:var(--mu);transition:color .2s}
 .sheet-foot a:hover{color:var(--fg)}
@@ -172,14 +238,25 @@ p,li{text-wrap:pretty}
 .step p{margin-top:14px;color:var(--mu);max-width:26ch}
 .themed.light .btn.primary{background:#0B0C10;border-color:#0B0C10;color:var(--paper)}
 .themed.light .btn.primary:hover{background:var(--slate);border-color:var(--slate);color:var(--paper)}
-.shop-card{margin-top:clamp(48px,7vw,96px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px;align-items:end;border-top:1px solid var(--ln);padding-top:40px}
-.shop-state{margin-bottom:20px}
-.shop-card h3{font-size:clamp(34px,4.6vw,72px)}
-.tag{margin-top:18px;color:var(--mu)}
-.buy{display:grid;gap:18px;justify-items:start}
-.price{font-size:clamp(28px,2.6vw,40px);font-weight:700;font-stretch:112%;font-variant-numeric:tabular-nums}
+/* Tienda: la V1 con su foto, precio, envío y compra */
+.shop-card{margin-top:clamp(48px,7vw,96px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center;border-top:1px solid var(--ln);padding-top:clamp(32px,4vw,56px)}
+.shop-fig{position:relative;margin:0;aspect-ratio:1}
+/* trama de puntos detrás de la prenda, la misma del fondo de la escena (no es sombra) */
+.shop-fig::before{content:"";position:absolute;inset:6%;background:radial-gradient(circle,rgba(11,12,16,.22) 1px,transparent 1.5px) 0 0/7px 7px;-webkit-mask-image:radial-gradient(closest-side,#000 18%,transparent);mask-image:radial-gradient(closest-side,#000 18%,transparent)}
+.shop-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .45s}
+.shop-fig .back{opacity:0;transform:scaleX(-1)}
+@media (hover:hover){.shop-fig:hover .back{opacity:1}.shop-fig:hover .front{opacity:0}}
+.shop-state{margin-bottom:18px}
+.shop-card h3{font-size:clamp(34px,4.2vw,68px)}
+.tag{margin-top:14px;color:var(--mu)}
+.buy{margin-top:28px;display:grid;gap:14px;justify-items:start}
+.price{font-size:clamp(30px,2.8vw,42px);font-weight:700;font-stretch:112%;line-height:1;font-variant-numeric:tabular-nums}
 .ship{font-size:14px;color:var(--mu)}
-.buy .sizes{width:100%;margin-top:0}
+.shop-dl{margin-top:22px;width:100%;border-top:1px solid var(--ln)}
+.shop-dl div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:16px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.shop-dl dt{font-size:14px;color:var(--mu)}
+.shop-dl dd{font-size:15px;font-weight:600}
+.buy .btn{margin-top:6px}
 /* Lista de la colección: cada fila abre la ficha de su pieza */
 .list-title{margin-top:clamp(72px,9vw,128px);font-size:clamp(22px,2vw,30px);font-stretch:112%;font-weight:700;letter-spacing:-.02em;line-height:1}
 .items{margin-top:24px;border-top:1px solid var(--ln)}
@@ -196,44 +273,66 @@ p,li{text-wrap:pretty}
 .item-main p{margin-top:8px;font-size:15px;color:var(--mu)}
 .item-size{font-size:15px;font-weight:600}
 .item-size span{display:block;font-size:13px;font-weight:400;color:var(--mu)}
+.item-act{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--mu);font-size:14px;font-weight:600;white-space:nowrap;transition:border-color .2s,color .2s}
+.item:hover .item-act{border-color:var(--ac);color:var(--ac)}
 
 /* Pie */
-.foot{position:relative;z-index:3;overflow:hidden;background:var(--ink);padding:56px var(--pad) 36px;border-top:1px solid var(--line)}
-.foot-links{display:flex;flex-wrap:wrap;gap:12px 36px;font-size:15px}
-.foot-links a{color:var(--mute);text-decoration:none;transition:color .2s}
-.foot-links a:hover{color:var(--paper)}
+.foot{position:relative;z-index:3;overflow:hidden;background:var(--ink);padding:56px var(--pad) calc(36px + var(--bar));border-top:1px solid var(--line)}
+.foot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 40px;font-size:15px}
+.foot-grid h2{font-size:13px;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.5;color:var(--mute)}
+.foot-grid ul{margin-top:10px;display:grid;gap:2px}
+.foot-grid li,.foot-grid p{color:var(--paper)}
+.foot-grid a{display:inline-flex;align-items:center;min-height:32px;color:var(--paper);text-decoration:none;transition:color .2s}
+.foot-grid a:hover{color:var(--ice)}
+.foot-grid p{margin-top:10px;line-height:1.6}
 /* El emblema y el nombre ocupan justo el ancho de la página: 1.3em + .25em + ~11.9em */
 .foot-mark{margin-top:64px;display:flex;align-items:flex-end;gap:.25em;font-size:calc((100vw - 2 * var(--pad)) / 13.7)}
 .foot-mark .emb{width:1.3em;flex:none}
 .foot-word{font-stretch:125%;font-weight:800;letter-spacing:-.045em;line-height:.8;font-size:1em;white-space:nowrap;text-transform:uppercase}
 .foot-note{margin-top:28px;font-size:14px;color:var(--mute)}
 
+/* Barra de compra fija (teléfono y tableta en vertical): aparece al dejar el hero y nunca tapa contenido:
+   la escena y las secciones le dejan su espacio abajo (--bar) */
+.buybar{display:none}
+.section{padding-bottom:calc(clamp(96px,13vw,190px) + var(--bar))}
+
 /* Sin JavaScript (o si el script falla): todo se lee en flujo normal, con la foto de cada pieza */
 html:not(.js) #bg,html:not(.js) #gl,html:not(.js) #flat,html:not(.js) #paper{display:none!important}
 html:not(.js) .nav{background:rgba(5,6,10,.86)}
 html:not(.js) .chapters{height:auto!important}
 html:not(.js) .stage{position:static;height:auto;overflow:visible;padding:120px var(--pad) 40px}
-html:not(.js) .ch{position:static;opacity:1!important;transform:none!important;width:auto;margin-bottom:96px;pointer-events:auto}
+html:not(.js) .ch{position:static;display:block;opacity:1!important;transform:none!important;width:auto;margin-bottom:96px;pointer-events:auto}
 html:not(.js) .stage-top,html:not(.js) .rail,html:not(.js) .specs,html:not(.js) .notes,html:not(.js) .els{display:none}
-html:not(.js) .sheet{position:static;width:auto;max-width:560px;margin-bottom:88px;padding:0;background:none;overflow:visible;opacity:1;visibility:visible;transform:none;pointer-events:auto;-webkit-mask-image:none;mask-image:none}
-html:not(.js) .sheet-close,html:not(.js) .sheet-views{display:none}
+html:not(.js) .sheet{position:static;width:auto;max-width:560px;margin-bottom:88px;padding:0;background:none;border:0;overflow:visible;opacity:1;visibility:visible;transform:none;pointer-events:auto}
+html:not(.js) .sheet-head{position:static;margin:0;padding:0 0 12px;background:none}
+html:not(.js) .sheet-in{height:auto;overflow:visible;padding:0}
+html:not(.js) .sheet-close,html:not(.js) .sheet-views,html:not(.js) .notify-slot,html:not(.js) [data-notify]{display:none}
 html:not(.js) .hint{display:none}
 html:not(.js) .el-descs p{position:static;opacity:1!important}
 html:not(.js) .el-descs{display:grid;gap:8px}
-html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:rgba(11,12,16,.16);padding:clamp(24px,4vw,48px);background:var(--paper);color:var(--fg)}
+html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#4D5159;--ac:var(--slate);--ln:rgba(11,12,16,.16);padding:clamp(24px,4vw,48px);background:var(--paper);color:var(--fg)}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .ticker-track{animation:none}
-  .sheet,.sheet.is-open{transition:none;transform:none}
+  .sheet,.sheet.is-open,.buybar,.buybar.is-on{transition:none;transform:none}
+}
+/* Escritorio con poca altura: la gorra (la columna más larga) se compacta */
+@media (min-width:641px) and (max-height:760px){
+  .ch[data-i="3"] .desc{display:none}
+  .kind{margin-top:10px}
+  .ch-cta{margin-top:18px}
 }
 
 @media (max-width:900px){
   .steps{grid-template-columns:1fr 1fr}
-  .shop-card{grid-template-columns:1fr;gap:32px}
+  .shop-card{grid-template-columns:1fr;gap:28px}
+  .shop-fig{width:min(100%,520px);justify-self:center}
+  .foot-grid{grid-template-columns:1fr 1fr}
 }
 /* Apilado: teléfonos, y tabletas en vertical */
 @media (max-width:640px), (max-width:900px) and (orientation:portrait){
+  :root{--bar:calc(64px + env(safe-area-inset-bottom,0px))}
   .nav ul li:not(.keep){display:none}
   .nav{gap:12px}
   .nav ul{gap:16px}
@@ -241,36 +340,46 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
   .emb{width:26px}
   .hero-copy{max-width:none}
   .hero h1{font-size:clamp(40px,12vw,84px)}
+  .drop{margin-bottom:20px}
   .hint{position:static;margin-top:22px;font-size:13px}
   .hint::before{width:28px}
   .stage-top{top:76px}
-  .ch{left:var(--pad);right:var(--pad);top:auto;bottom:92px;width:auto;transform:translateY(var(--dy,0px))}
+  .ch{left:var(--pad);right:var(--pad);top:auto;bottom:calc(92px + var(--bar));display:block;width:auto}
   .ch h2{font-size:clamp(34px,10.4vw,72px)}
   .kind{margin-top:8px;font-size:14px}
   .desc{margin-top:10px;font-size:16px;max-width:none}
   .ch-cta{margin-top:12px}
+  /* en teléfono la compra de la V1 vive en la barra fija; el capítulo deja Tallas y detalles */
+  .ch .ch-buy,.ch .ship-line{display:none}
   .facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:14px}
-  .sheet{left:0;right:0;top:42%;bottom:84px;width:auto;padding:0 var(--pad);background:rgba(5,6,10,.74)}
-  .stage.light .sheet{background:rgba(237,235,228,.72)}
-  /* el nombre y Cerrar se quedan arriba mientras se recorre la ficha */
-  .sheet-head{position:sticky;top:0;z-index:1;margin:0 calc(-1 * var(--pad));padding:14px var(--pad) 12px;border-top:1px solid var(--ln2);background:rgba(5,6,10,.97);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-  .stage.light .sheet-head{background:rgba(237,235,228,.97)}
+  /* la ficha sube desde abajo hasta el borde: la prenda queda arriba, a la vista */
+  .sheet{--pbg:#07080D;left:0;right:0;top:40%;bottom:0;width:auto;border-right:0;border-top:1px solid var(--ln2);transform:translateY(28px)}
+  .sheet-in{padding:0 var(--pad) calc(32px + env(safe-area-inset-bottom,0px))}
+  .sheet-head{margin:0 calc(-1 * var(--pad));padding:14px var(--pad) 12px}
   .sheet-kind{margin-top:6px}
   .sheet h3{font-size:clamp(26px,7.6vw,40px)}
   .sheet-views{margin-top:16px}
-  .sheet h4{margin-top:22px}
+  .sheet h4{margin-top:24px}
   .item{grid-template-columns:88px minmax(0,1fr);gap:4px 16px;padding:14px 0}
   .item img{grid-row:1 / span 3}
   .item-size span{display:inline}
+  .item-act{justify-self:start;min-height:40px;margin-top:6px}
   .facts li{padding:5px 11px;border:1px solid var(--ln);border-radius:999px;font-size:13px;color:var(--mu);transition:color .35s,border-color .35s}
   .els{margin-top:14px;gap:6px}
-  .els button{min-height:40px;padding:0 12px;font-size:13px}
+  .els button{min-height:44px;padding:0 12px;font-size:13px}
   .el-descs{margin-top:12px;min-height:3.2em}
   .notes,.specs{display:none}
-  .rail{left:var(--pad);right:var(--pad);bottom:22px;gap:6px}
+  .rail{left:var(--pad);right:var(--pad);bottom:calc(22px + var(--bar));gap:6px}
   .rail button{flex:1;min-height:44px;align-content:center}
   .rail span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .rail i{height:3px}
+  .buybar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:12px;height:var(--bar);padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom,0px));background:rgba(5,6,10,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);color:var(--paper);transform:translateY(100%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility 0s .35s}
+  .buybar.is-on{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  .buybar div{min-width:0}
+  .buybar b{display:block;font-size:15px;font-weight:700;font-stretch:112%;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .buybar span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .buybar .btn{flex:none;min-height:44px;padding:0 18px;font-size:14px}
+  .foot-grid{grid-template-columns:1fr;gap:24px}
 }
 @media (max-width:640px) and (max-height:740px), (max-width:900px) and (orientation:portrait) and (max-height:740px){
   .facts,.kind{display:none}
@@ -284,14 +393,15 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
   .lead{margin-top:14px;font-size:15px}
   .actions{margin-top:18px}
   .btn{min-height:44px}
+  .drop{margin-bottom:12px}
   .hint{display:none}
   .stage-top{top:66px}
-  .ch{width:min(44vw,520px)}
+  .ch{top:96px;bottom:70px;width:min(44vw,520px)}
   .ch h2{font-size:clamp(28px,4.6vw,56px)}
-  .desc,.el-descs,.specs,.notes{display:none}
+  .desc,.el-descs,.specs,.notes,.ship-line{display:none}
   .els{margin-top:14px}
   .ch-cta{margin-top:14px}
-  .sheet{top:98px;bottom:70px;width:calc(var(--pad) + min(44vw,520px) + 40px)}
+  .sheet{width:calc(var(--pad) + min(44vw,520px) + 40px)}
   .sheet h3{font-size:clamp(24px,3.6vw,34px)}
   .rail{bottom:18px}
 }
@@ -301,13 +411,13 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="paper" aria-hidden="true"></div>
-<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="gl" role="img" aria-label="Sudadera Flow Panel, vista de frente"></canvas>
 <div id="flat" aria-hidden="true"><img id="flatImg" alt=""></div>
 
 <header class="nav themed" id="nav">
   <a class="brand" href="#top">
     <svg class="emb" viewBox="0 0 100 76" aria-hidden="true" focusable="false"><path d="M0 0 5.9 10.9 45 18.1V29L12.6 34.8l5.9 8.9L45 38.9V76h10V58l17.2 3 5.7-8.8L55 48v-9.1l26.5 4.8 5.9-8.9L55 29V18.1l39.1-7.2L100 0 50 9z"/></svg>
-    <span>FlowET Clothing</span>
+    <span>FLOWET CLOTHING</span>
   </a>
   <nav aria-label="Principal">
     <ul>
@@ -322,6 +432,7 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
 <main id="contenido">
   <section class="hero" id="top" data-tone="dark">
     <div class="hero-copy">
+      <a class="drop" href="#hoodie-v1">Hoodie V1 · ya disponible</a>
       <h1>Rompe con lo ordinario.</h1>
       <p class="lead">Colección 01. Cinco piezas y una sola idea: movimiento.</p>
       <div class="actions">
@@ -334,8 +445,8 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
 
   <div class="ticker" aria-hidden="true" data-tone="dark">
     <div class="ticker-track">
-      <div class="ticker-group"><span>Colección 01</span><span>Cinco piezas</span><span>Una sola idea: movimiento</span><span>Flow Panel</span><span>Core</span><span>Astral</span><span>Gorra</span><span>Wave Motion</span><span>Ciudad de México 2026</span></div>
-      <div class="ticker-group"><span>Colección 01</span><span>Cinco piezas</span><span>Una sola idea: movimiento</span><span>Flow Panel</span><span>Core</span><span>Astral</span><span>Gorra</span><span>Wave Motion</span><span>Ciudad de México 2026</span></div>
+      <div class="ticker-group"><span>Hoodie V1 ya disponible</span><span>Colección 01</span><span>Una sola idea: movimiento</span><span>Flow Panel</span><span>Core</span><span>Astral</span><span>Gorra</span><span>Wave Motion</span><span>Ciudad de México 2026</span></div>
+      <div class="ticker-group"><span>Hoodie V1 ya disponible</span><span>Colección 01</span><span>Una sola idea: movimiento</span><span>Flow Panel</span><span>Core</span><span>Astral</span><span>Gorra</span><span>Wave Motion</span><span>Ciudad de México 2026</span></div>
     </div>
   </div>
 
@@ -350,29 +461,26 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
         <h2>FLOW PANEL</h2>
         <p class="kind">Sudadera</p>
         <p class="desc">Trazos curvos que recorren la sudadera de frente a espalda, como si la prenda estuviera en movimiento.</p>
-        <p class="ch-cta"><span class="status">Próximamente</span><a class="more" href="#ficha-flow-panel" data-open="flow-panel">Tallas y detalles</a></p>
+        <p class="ch-cta"><a class="more strong" href="#ficha-flow-panel" data-open="flow-panel" data-notify>Avísame cuando salga</a><a class="more" href="#ficha-flow-panel" data-open="flow-panel">Tallas y detalles</a></p>
         <ul class="facts"><li>Azul oxidado</li><li>Felpa pesada</li><li>Oversized</li><li>Bolsa con cierres</li></ul>
         <img class="still" src="tex/flow-f.webp" alt="Sudadera Flow Panel en azul oxidado, vista de frente" loading="lazy" width="1024" height="1024">
       </article>
-
       <article class="ch" data-i="1">
         <h2>CORE</h2>
         <p class="kind">Sudadera</p>
         <p class="desc">La base de la colección: limpia, pesada y con el emblema bordado tono sobre tono.</p>
-        <p class="ch-cta"><span class="status">Próximamente</span><a class="more" href="#ficha-core" data-open="core">Tallas y detalles</a></p>
+        <p class="ch-cta"><a class="more strong" href="#ficha-core" data-open="core" data-notify>Avísame cuando salga</a><a class="more" href="#ficha-core" data-open="core">Tallas y detalles</a></p>
         <ul class="facts"><li>Arena</li><li>Felpa pesada</li><li>Oversized</li><li>Lavado vintage</li></ul>
         <img class="still" src="tex/core-f.webp" alt="Sudadera Core en color arena, vista de frente" loading="lazy" width="1024" height="1024">
       </article>
-
       <article class="ch" data-i="2" data-paper>
         <h2>ASTRAL</h2>
         <p class="kind">Sudadera henley</p>
         <p class="desc">Negro desgastado con un mapa de estrellas y órbitas que cruza la espalda y baja por las mangas.</p>
-        <p class="ch-cta"><span class="status">Próximamente</span><a class="more" href="#ficha-astral" data-open="astral">Tallas y detalles</a></p>
+        <p class="ch-cta"><a class="more strong" href="#ficha-astral" data-open="astral" data-notify>Avísame cuando salga</a><a class="more" href="#ficha-astral" data-open="astral">Tallas y detalles</a></p>
         <ul class="facts"><li>Negro desgastado</li><li>Cuello henley</li><li>Relieve plata</li></ul>
         <img class="still" src="tex/astral-f.webp" alt="Sudadera Astral en negro desgastado con cuello henley, vista de frente" loading="lazy" width="1024" height="1024">
       </article>
-
       <article class="ch" data-i="3" data-paper>
         <h2>GORRA</h2>
         <p class="kind">Cinco colores, cinco elementos</p>
@@ -385,46 +493,56 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
           <button type="button" data-el="4" aria-current="false">Ceniza</button>
         </div>
         <div class="el-descs">
-          <p><b>Aire.</b> Crema y café, con viento bordado tono sobre tono.</p>
+          <p><b>Aire.</b> Marino y azul cielo, con viento bordado tono sobre tono.</p>
           <p><b>Fuego.</b> Rojo, con flamas en naranja.</p>
           <p><b>Tierra.</b> Verde y crema, con curvas de nivel.</p>
-          <p><b>Agua.</b> Marino y azul cielo, con olas que corren hacia atrás.</p>
+          <p><b>Agua.</b> Crema y café, con olas que corren hacia atrás.</p>
           <p><b>Ceniza.</b> Negro total, con flamas tono sobre tono.</p>
         </div>
-        <p class="ch-cta"><span class="status">Próximamente</span><a class="more" href="#ficha-gorra" data-open="gorra">Tallas y detalles</a></p>
-        <img class="still" src="tex/cap-agua.webp" alt="Gorra en marino y azul cielo con olas bordadas" loading="lazy" width="640" height="640">
+        <p class="ch-cta"><a class="more strong" href="#ficha-gorra" data-open="gorra" data-notify>Avísame cuando salga</a><a class="more" href="#ficha-gorra" data-open="gorra">Tallas y detalles</a></p>
+        <img class="still" src="tex/cap-aire.webp" alt="Gorra Aire, en marino y azul cielo con viento bordado" loading="lazy" width="640" height="640">
       </article>
-
       <article class="ch" data-i="4" data-paper>
         <h2>WAVE MOTION</h2>
         <p class="kind">Playera</p>
         <p class="desc">Ondas que cruzan la playera de lado a lado, del cuello hasta el bajo.</p>
-        <p class="ch-cta"><span class="status">Próximamente</span><a class="more" href="#ficha-wave-motion" data-open="wave-motion">Tallas y detalles</a></p>
+        <p class="ch-cta"><a class="more strong" href="#ficha-wave-motion" data-open="wave-motion" data-notify>Avísame cuando salga</a><a class="more" href="#ficha-wave-motion" data-open="wave-motion">Tallas y detalles</a></p>
         <ul class="facts"><li>Negro lavado</li><li>Algodón 300 g</li><li>Oversized boxy</li></ul>
         <img class="still" src="tex/wave-f.webp" alt="Playera Wave Motion en negro lavado, vista de frente" loading="lazy" width="1024" height="1024">
       </article>
-
       <article class="ch" data-i="5" data-paper>
         <h2>HOODIE V1</h2>
         <p class="kind">Performance</p>
-        <p class="desc">Negra, con flowet bordado al frente y Engineered to Move en la espalda. Ya está a la venta.</p>
-        <p class="ch-cta"><span class="status">Disponible</span><a class="more" href="#ficha-v1-performance" data-open="v1-performance">Tallas y detalles</a></p>
+        <p class="desc">Negra, con “flowet” bordado al frente y “Engineered to Move” en la espalda. Ya está a la venta.</p>
+        <p class="ch-cta"><a class="btn primary ch-buy" target="_top" href="https://www.flowet.clothing/shop/p/product-4-9e76d-pr6ls-ddx8r-2y3l7-99d2z">Comprar · MX$899</a><a class="more" href="#ficha-hoodie-v1" data-open="hoodie-v1">Tallas y detalles</a></p>
+        <p class="ship-line">Envío MX$75 a todo México · llega en <mark class="pend">[PENDIENTE]</mark> días hábiles</p>
         <ul class="facts"><li>Negro</li><li>S a XL</li><li>MX$899</li></ul>
-        <img class="still" src="tex/v1-f.webp" alt="Hoodie V1 Performance negra con flowet bordado al frente" loading="lazy" width="1024" height="1024">
+        <img class="still" src="tex/v1-f.webp" alt="Hoodie V1 Performance negra con “flowet” bordado al frente" loading="lazy" width="1024" height="1024">
       </article>
 
-      <aside class="sheet" id="ficha-flow-panel" data-c="0" aria-labelledby="sh-flow-panel">
+      <aside class="sheet" id="ficha-flow-panel" data-c="0" data-piece="la Flow Panel" aria-labelledby="sh-flow-panel"><div class="sheet-in">
         <div class="sheet-head">
           <div><h3 id="sh-flow-panel" tabindex="-1">Flow Panel</h3><p class="sheet-kind">Sudadera</p></div>
-          <button type="button" class="sheet-close">Cerrar</button>
+          <button type="button" class="sheet-close"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2 2 12"/></svg>Cerrar</button>
         </div>
         <div class="sheet-views" role="group" aria-label="Vista de la prenda">
           <button type="button" data-stop="0" aria-pressed="false">Frente</button>
           <button type="button" data-stop="1" aria-pressed="false">Espalda</button>
         </div>
-        <h4>Tallas</h4>
-        <ul class="sizes"><li>CH</li><li>M</li><li>G</li><li>EG</li></ul>
-        <p class="sheet-note">Corte oversized. Tabla de medidas: próximamente.</p>
+        <div class="notify-slot"></div>
+        <h4>Tallas y medidas</h4>
+        <table class="measure">
+          <caption class="sr-only">Medidas de la prenda en centímetros, por talla</caption>
+          <thead><tr><th scope="col">Talla</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Equivale a</th><td class="eq">CH</td><td class="eq">M</td><td class="eq">G</td><td class="eq">EG</td></tr>
+            <tr><th scope="row">Pecho</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+            <tr><th scope="row">Largo</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+            <tr><th scope="row">Manga</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+          </tbody>
+        </table>
+        <p class="sheet-note">Medidas de la prenda extendida, en centímetros: pecho de axila a axila, largo del hombro al bajo y manga del hombro al puño. <mark class="pend">[PENDIENTE: medidas de cada talla]</mark></p>
+        <p class="sheet-note">Corte oversized.</p>
         <h4>Detalles</h4>
         <dl class="det">
           <div><dt>Color</dt><dd>Azul oxidado</dd></div>
@@ -432,48 +550,70 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
           <div><dt>Bolsa</dt><dd>Con cierres</dd></div>
           <div><dt>Gráfico</dt><dd>Trazos curvos de frente a espalda, también en las mangas</dd></div>
           <div><dt>Emblema</dt><dd>En la capucha</dd></div>
-          <div><dt>Hecho en</dt><dd>México</dd></div>
+          <div><dt>Confección</dt><dd>Maquila en México</dd></div>
           <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
         </dl>
         <p class="sheet-foot"><span class="status">Próximamente</span><a target="_blank" rel="noopener" href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
-      </aside>
-      <aside class="sheet" id="ficha-core" data-c="1" aria-labelledby="sh-core">
+      </div></aside>
+      <aside class="sheet" id="ficha-core" data-c="1" data-piece="la Core" aria-labelledby="sh-core"><div class="sheet-in">
         <div class="sheet-head">
           <div><h3 id="sh-core" tabindex="-1">Core</h3><p class="sheet-kind">Sudadera</p></div>
-          <button type="button" class="sheet-close">Cerrar</button>
+          <button type="button" class="sheet-close"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2 2 12"/></svg>Cerrar</button>
         </div>
         <div class="sheet-views" role="group" aria-label="Vista de la prenda">
           <button type="button" data-stop="2" aria-pressed="false">Frente</button>
           <button type="button" data-stop="3" aria-pressed="false">Espalda</button>
         </div>
-        <h4>Tallas</h4>
-        <ul class="sizes"><li>CH</li><li>M</li><li>G</li><li>EG</li></ul>
-        <p class="sheet-note">Corte oversized. Tabla de medidas: próximamente.</p>
+        <div class="notify-slot"></div>
+        <h4>Tallas y medidas</h4>
+        <table class="measure">
+          <caption class="sr-only">Medidas de la prenda en centímetros, por talla</caption>
+          <thead><tr><th scope="col">Talla</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Equivale a</th><td class="eq">CH</td><td class="eq">M</td><td class="eq">G</td><td class="eq">EG</td></tr>
+            <tr><th scope="row">Pecho</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+            <tr><th scope="row">Largo</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+            <tr><th scope="row">Manga</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+          </tbody>
+        </table>
+        <p class="sheet-note">Medidas de la prenda extendida, en centímetros: pecho de axila a axila, largo del hombro al bajo y manga del hombro al puño. <mark class="pend">[PENDIENTE: medidas de cada talla]</mark></p>
+        <p class="sheet-note">Corte oversized.</p>
         <h4>Detalles</h4>
         <dl class="det">
           <div><dt>Color</dt><dd>Arena</dd></div>
           <div><dt>Tela</dt><dd>Felpa pesada, 100% algodón</dd></div>
           <div><dt>Acabado</dt><dd>Lavado vintage</dd></div>
           <div><dt>Emblema</dt><dd>Bordado tono sobre tono</dd></div>
-          <div><dt>Manga</dt><dd>FLOWET en la manga</dd></div>
+          <div><dt>Manga</dt><dd>“FLOWET” en la manga</dd></div>
           <div><dt>Espalda</dt><dd>Lisa</dd></div>
-          <div><dt>Hecho en</dt><dd>México</dd></div>
+          <div><dt>Confección</dt><dd>Maquila en México</dd></div>
           <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
         </dl>
         <p class="sheet-foot"><span class="status">Próximamente</span><a target="_blank" rel="noopener" href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
-      </aside>
-      <aside class="sheet" id="ficha-astral" data-c="2" aria-labelledby="sh-astral">
+      </div></aside>
+      <aside class="sheet" id="ficha-astral" data-c="2" data-piece="la Astral" aria-labelledby="sh-astral"><div class="sheet-in">
         <div class="sheet-head">
           <div><h3 id="sh-astral" tabindex="-1">Astral</h3><p class="sheet-kind">Sudadera henley</p></div>
-          <button type="button" class="sheet-close">Cerrar</button>
+          <button type="button" class="sheet-close"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2 2 12"/></svg>Cerrar</button>
         </div>
         <div class="sheet-views" role="group" aria-label="Vista de la prenda">
           <button type="button" data-stop="4" aria-pressed="false">Frente</button>
           <button type="button" data-stop="5" aria-pressed="false">Espalda</button>
         </div>
-        <h4>Tallas</h4>
-        <ul class="sizes"><li>CH</li><li>M</li><li>G</li><li>EG</li></ul>
-        <p class="sheet-note">Corte oversized, hombro caído. Tabla de medidas: próximamente.</p>
+        <div class="notify-slot"></div>
+        <h4>Tallas y medidas</h4>
+        <table class="measure">
+          <caption class="sr-only">Medidas de la prenda en centímetros, por talla</caption>
+          <thead><tr><th scope="col">Talla</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Equivale a</th><td class="eq">CH</td><td class="eq">M</td><td class="eq">G</td><td class="eq">EG</td></tr>
+            <tr><th scope="row">Pecho</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+            <tr><th scope="row">Largo</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+            <tr><th scope="row">Manga</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+          </tbody>
+        </table>
+        <p class="sheet-note">Medidas de la prenda extendida, en centímetros: pecho de axila a axila, largo del hombro al bajo y manga del hombro al puño. <mark class="pend">[PENDIENTE: medidas de cada talla]</mark></p>
+        <p class="sheet-note">Corte oversized, hombro caído.</p>
         <h4>Detalles</h4>
         <dl class="det">
           <div><dt>Color</dt><dd>Negro desgastado</dd></div>
@@ -481,15 +621,15 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
           <div><dt>Cuello</dt><dd>Henley, cuatro botones metálicos plateados</dd></div>
           <div><dt>Gráfico</dt><dd>Estrellas y órbitas en relieve plata, en espalda y mangas</dd></div>
           <div><dt>Emblema</dt><dd>Bordado en plata</dd></div>
-          <div><dt>Hecho en</dt><dd>México</dd></div>
+          <div><dt>Confección</dt><dd>Maquila en México</dd></div>
           <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
         </dl>
         <p class="sheet-foot"><span class="status">Próximamente</span><a target="_blank" rel="noopener" href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
-      </aside>
-      <aside class="sheet" id="ficha-gorra" data-c="3" aria-labelledby="sh-gorra">
+      </div></aside>
+      <aside class="sheet" id="ficha-gorra" data-c="3" data-piece="la Gorra" aria-labelledby="sh-gorra"><div class="sheet-in">
         <div class="sheet-head">
           <div><h3 id="sh-gorra" tabindex="-1">Gorra</h3><p class="sheet-kind">Cinco colores, cinco elementos</p></div>
-          <button type="button" class="sheet-close">Cerrar</button>
+          <button type="button" class="sheet-close"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2 2 12"/></svg>Cerrar</button>
         </div>
         <div class="sheet-views" role="group" aria-label="Color de la gorra">
           <button type="button" data-el="0" aria-pressed="false">Aire</button>
@@ -499,7 +639,8 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
           <button type="button" data-el="4" aria-pressed="false">Ceniza</button>
           <button type="button" data-stop="7" aria-pressed="false">Por atrás</button>
         </div>
-        <h4>Tallas</h4>
+        <div class="notify-slot"></div>
+        <h4>Talla</h4>
         <ul class="sizes"><li>Unitalla</li></ul>
         <h4>Detalles</h4>
         <dl class="det">
@@ -509,57 +650,78 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
           <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
         </dl>
         <p class="sheet-foot"><span class="status">Próximamente</span><a target="_blank" rel="noopener" href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
-      </aside>
-      <aside class="sheet" id="ficha-wave-motion" data-c="4" aria-labelledby="sh-wave-motion">
+      </div></aside>
+      <aside class="sheet" id="ficha-wave-motion" data-c="4" data-piece="la Wave Motion" aria-labelledby="sh-wave-motion"><div class="sheet-in">
         <div class="sheet-head">
           <div><h3 id="sh-wave-motion" tabindex="-1">Wave Motion</h3><p class="sheet-kind">Playera</p></div>
-          <button type="button" class="sheet-close">Cerrar</button>
+          <button type="button" class="sheet-close"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2 2 12"/></svg>Cerrar</button>
         </div>
         <div class="sheet-views" role="group" aria-label="Vista de la prenda">
           <button type="button" data-stop="12" aria-pressed="false">Frente</button>
           <button type="button" data-stop="13" aria-pressed="false">Espalda</button>
         </div>
-        <h4>Tallas</h4>
-        <ul class="sizes"><li>CH</li><li>M</li><li>G</li><li>EG</li></ul>
-        <p class="sheet-note">Corte oversized boxy. Tabla de medidas: próximamente.</p>
+        <div class="notify-slot"></div>
+        <h4>Tallas y medidas</h4>
+        <table class="measure">
+          <caption class="sr-only">Medidas de la prenda en centímetros, por talla</caption>
+          <thead><tr><th scope="col">Talla</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Equivale a</th><td class="eq">CH</td><td class="eq">M</td><td class="eq">G</td><td class="eq">EG</td></tr>
+            <tr><th scope="row">Pecho</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+            <tr><th scope="row">Largo</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+            <tr><th scope="row">Manga</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+          </tbody>
+        </table>
+        <p class="sheet-note">Medidas de la prenda extendida, en centímetros: pecho de axila a axila, largo del hombro al bajo y manga del hombro al puño. <mark class="pend">[PENDIENTE: medidas de cada talla]</mark></p>
+        <p class="sheet-note">Corte oversized boxy.</p>
         <h4>Detalles</h4>
         <dl class="det">
           <div><dt>Color</dt><dd>Negro lavado</dd></div>
           <div><dt>Tela</dt><dd>Algodón 300 g</dd></div>
           <div><dt>Gráfico</dt><dd>Ondas de lado a lado, del cuello hasta el bajo</dd></div>
           <div><dt>Emblema</dt><dd>En el bajo</dd></div>
-          <div><dt>Hecho en</dt><dd>México</dd></div>
+          <div><dt>Confección</dt><dd>Maquila en México</dd></div>
           <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
         </dl>
         <p class="sheet-foot"><span class="status">Próximamente</span><a target="_blank" rel="noopener" href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
-      </aside>
-      <aside class="sheet" id="ficha-v1-performance" data-c="5" aria-labelledby="sh-v1-performance">
+      </div></aside>
+      <aside class="sheet" id="ficha-hoodie-v1" data-c="5" aria-labelledby="sh-hoodie-v1"><div class="sheet-in">
         <div class="sheet-head">
-          <div><h3 id="sh-v1-performance" tabindex="-1">Hoodie V1</h3><p class="sheet-kind">Performance. Engineered to Move.</p></div>
-          <button type="button" class="sheet-close">Cerrar</button>
+          <div><h3 id="sh-hoodie-v1" tabindex="-1">Hoodie V1</h3><p class="sheet-kind">Performance. Engineered to Move.</p></div>
+          <button type="button" class="sheet-close"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2 2 12"/></svg>Cerrar</button>
         </div>
         <div class="sheet-views" role="group" aria-label="Vista de la prenda">
           <button type="button" data-stop="14" aria-pressed="false">Frente</button>
           <button type="button" data-stop="15" aria-pressed="false">Espalda</button>
         </div>
-        <h4>Tallas</h4>
-        <ul class="sizes"><li>S</li><li>M</li><li>L</li><li>XL</li></ul>
-        <p class="sheet-note">Tabla de medidas: próximamente.</p>
         <div class="sheet-buy">
-          <p class="sheet-price">MX$899.00</p>
-          <a class="btn primary" target="_top" href="https://www.flowet.clothing/shop/p/product-4-9e76d-pr6ls-ddx8r-2y3l7-99d2z">Comprar en la tienda</a>
+          <a class="btn primary" target="_top" href="https://www.flowet.clothing/shop/p/product-4-9e76d-pr6ls-ddx8r-2y3l7-99d2z">Comprar · MX$899</a>
+          <p class="ship-line">Envío MX$75 a todo México · llega en <mark class="pend">[PENDIENTE]</mark> días hábiles</p>
         </div>
+        <h4>Tallas y medidas</h4>
+        <table class="measure">
+          <caption class="sr-only">Medidas de la prenda en centímetros, por talla</caption>
+          <thead><tr><th scope="col">Talla</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Equivale a</th><td class="eq">CH</td><td class="eq">M</td><td class="eq">G</td><td class="eq">EG</td></tr>
+            <tr><th scope="row">Pecho</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+            <tr><th scope="row">Largo</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+            <tr><th scope="row">Manga</th><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td><td class="pend">—</td></tr>
+          </tbody>
+        </table>
+        <p class="sheet-note">Medidas de la prenda extendida, en centímetros: pecho de axila a axila, largo del hombro al bajo y manga del hombro al puño. <mark class="pend">[PENDIENTE: medidas de cada talla]</mark></p>
+        <p class="sheet-note">El modelo mide <mark class="pend">[PENDIENTE]</mark> y usa talla <mark class="pend">[PENDIENTE]</mark>.</p>
         <h4>Detalles</h4>
         <dl class="det">
           <div><dt>Color</dt><dd>Negro</dd></div>
-          <div><dt>Frente</dt><dd>flowet bordado en el pecho</dd></div>
-          <div><dt>Espalda</dt><dd>Engineered to Move y Flowet Performance Lab</dd></div>
+          <div><dt>Frente</dt><dd>“flowet” bordado en el pecho</dd></div>
+          <div><dt>Espalda</dt><dd>“Engineered to Move” y “Flowet Performance Lab”</dd></div>
           <div><dt>Bolsa</dt><dd>Canguro</dd></div>
           <div><dt>Puños</dt><dd>Puños y pretina acanalados</dd></div>
-          <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
+          <div><dt>Envío</dt><dd>MX$75 a todo México</dd></div>
         </dl>
         <p class="sheet-foot"><span class="status">Disponible</span><a target="_blank" rel="noopener" href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></p>
-      </aside>
+      </div></aside>
 
       <div class="notes" aria-hidden="true"><svg id="leaders" focusable="false"></svg></div>
 
@@ -597,7 +759,7 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
         <div><dt>Color</dt><dd>Negro</dd></div>
         <div><dt>Tallas</dt><dd>S a XL</dd></div>
         <div><dt>Precio</dt><dd>MX$899</dd></div>
-        <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
+        <div><dt>Envío</dt><dd>MX$75, llega en <mark class="pend">[PENDIENTE]</mark> días hábiles</dd></div>
       </dl>
 
       <nav class="rail" aria-label="Piezas">
@@ -614,50 +776,58 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
   <section class="section themed light" id="tienda" aria-labelledby="tienda-title" data-tone="light">
     <h2 id="tienda-title">Tienda</h2>
     <div class="shop-card">
-      <div>
+      <figure class="shop-fig">
+        <img class="front" src="tex/v1-f.webp" srcset="tex/v1-f.webp 1024w, tex/v1-f.hi.webp 1232w" sizes="(max-width:900px) 92vw, 48vw" alt="Hoodie V1 Performance negra, vista de frente, con “flowet” bordado en el pecho" width="1024" height="1024" loading="lazy" decoding="async">
+        <img class="back" src="tex/v1-b.webp" srcset="tex/v1-b.webp 1024w, tex/v1-b.hi.webp 1232w" sizes="(max-width:900px) 92vw, 48vw" alt="" width="1024" height="1024" loading="lazy" decoding="async">
+      </figure>
+      <div class="shop-info">
         <p class="shop-state"><span class="status">Disponible</span></p>
         <h3>Hoodie V1 Performance</h3>
         <p class="tag">Engineered to Move.</p>
-        <p class="shop-more"><a class="more" href="#ficha-v1-performance" data-open="v1-performance">Verla en 3D, tallas y detalles</a></p>
-      </div>
-      <div class="buy">
-        <p class="price">MX$899.00</p>
-        <ul class="sizes" aria-label="Tallas"><li>S</li><li>M</li><li>L</li><li>XL</li></ul>
-        <a class="btn primary" target="_top" href="https://www.flowet.clothing/shop/p/product-4-9e76d-pr6ls-ddx8r-2y3l7-99d2z">Comprar en la tienda</a>
-        <p class="ship">Envíos solo dentro de México.</p>
+        <div class="buy">
+          <p class="price">MX$899</p>
+          <p class="ship">Envío MX$75 a todo México · llega en <mark class="pend">[PENDIENTE]</mark> días hábiles</p>
+          <a class="btn primary" target="_top" href="https://www.flowet.clothing/shop/p/product-4-9e76d-pr6ls-ddx8r-2y3l7-99d2z">Comprar · MX$899</a>
+        </div>
+        <dl class="shop-dl">
+          <div><dt>Tallas</dt><dd>S, M, L y XL</dd></div>
+          <div><dt>Color</dt><dd>Negro</dd></div>
+          <div><dt>Envío</dt><dd>Solo dentro de México</dd></div>
+        </dl>
+        <p class="shop-more"><a class="more" href="#ficha-hoodie-v1" data-open="hoodie-v1">Verla en 3D, tallas y medidas</a></p>
       </div>
     </div>
     <h3 class="list-title" id="col-list">Colección 01</h3>
     <ul class="items" aria-labelledby="col-list">
       <li class="item">
         <img src="tex/flow-f.webp" alt="Sudadera Flow Panel en azul oxidado" loading="lazy" width="1024" height="1024">
-        <div class="item-main"><h3><a href="#ficha-flow-panel" data-open="flow-panel">Flow Panel</a></h3><p>Sudadera</p></div>
-        <p class="item-size"><span>Tallas</span> CH a EG</p>
-        <p class="item-state"><span class="status">Próximamente</span></p>
+        <div class="item-main"><h3><a href="#ficha-flow-panel" data-open="flow-panel">Flow Panel<span class="sr-only">: tallas, detalles y aviso de lanzamiento</span></a></h3><p>Sudadera</p></div>
+        <p class="item-size"><span>Tallas</span> S a XL</p>
+        <p class="item-state"><span class="item-act">Avísame cuando salga</span></p>
       </li>
       <li class="item">
         <img src="tex/core-f.webp" alt="Sudadera Core en color arena" loading="lazy" width="1024" height="1024">
-        <div class="item-main"><h3><a href="#ficha-core" data-open="core">Core</a></h3><p>Sudadera</p></div>
-        <p class="item-size"><span>Tallas</span> CH a EG</p>
-        <p class="item-state"><span class="status">Próximamente</span></p>
+        <div class="item-main"><h3><a href="#ficha-core" data-open="core">Core<span class="sr-only">: tallas, detalles y aviso de lanzamiento</span></a></h3><p>Sudadera</p></div>
+        <p class="item-size"><span>Tallas</span> S a XL</p>
+        <p class="item-state"><span class="item-act">Avísame cuando salga</span></p>
       </li>
       <li class="item">
         <img src="tex/astral-f.webp" alt="Sudadera Astral en negro desgastado con cuello henley" loading="lazy" width="1024" height="1024">
-        <div class="item-main"><h3><a href="#ficha-astral" data-open="astral">Astral</a></h3><p>Sudadera henley</p></div>
-        <p class="item-size"><span>Tallas</span> CH a EG</p>
-        <p class="item-state"><span class="status">Próximamente</span></p>
+        <div class="item-main"><h3><a href="#ficha-astral" data-open="astral">Astral<span class="sr-only">: tallas, detalles y aviso de lanzamiento</span></a></h3><p>Sudadera henley</p></div>
+        <p class="item-size"><span>Tallas</span> S a XL</p>
+        <p class="item-state"><span class="item-act">Avísame cuando salga</span></p>
       </li>
       <li class="item">
-        <img src="tex/cap-agua.webp" alt="Gorra en marino y azul cielo con olas bordadas" loading="lazy" width="640" height="640">
-        <div class="item-main"><h3><a href="#ficha-gorra" data-open="gorra">Gorra</a></h3><p>Cinco colores, cinco elementos</p></div>
+        <img src="tex/cap-aire.webp" alt="Gorra Aire, en marino y azul cielo con viento bordado" loading="lazy" width="640" height="640">
+        <div class="item-main"><h3><a href="#ficha-gorra" data-open="gorra">Gorra<span class="sr-only">: tallas, detalles y aviso de lanzamiento</span></a></h3><p>Cinco colores, cinco elementos</p></div>
         <p class="item-size"><span>Tallas</span> Unitalla</p>
-        <p class="item-state"><span class="status">Próximamente</span></p>
+        <p class="item-state"><span class="item-act">Avísame cuando salga</span></p>
       </li>
       <li class="item">
         <img src="tex/wave-f.webp" alt="Playera Wave Motion en negro lavado" loading="lazy" width="1024" height="1024">
-        <div class="item-main"><h3><a href="#ficha-wave-motion" data-open="wave-motion">Wave Motion</a></h3><p>Playera</p></div>
-        <p class="item-size"><span>Tallas</span> CH a EG</p>
-        <p class="item-state"><span class="status">Próximamente</span></p>
+        <div class="item-main"><h3><a href="#ficha-wave-motion" data-open="wave-motion">Wave Motion<span class="sr-only">: tallas, detalles y aviso de lanzamiento</span></a></h3><p>Playera</p></div>
+        <p class="item-size"><span>Tallas</span> S a XL</p>
+        <p class="item-state"><span class="item-act">Avísame cuando salga</span></p>
       </li>
     </ul>
   </section>
@@ -665,27 +835,75 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
   <section class="section themed" id="ficha" aria-labelledby="ficha-title" data-tone="dark">
     <h2 id="ficha-title">De la ficha técnica a la prenda</h2>
     <ol class="steps">
-      <li class="step"><b>01</b><h3>Habilitación</h3><p>Tela y avíos: botones, cierre, ojillos y cordón, según el modelo.</p></li>
-      <li class="step"><b>02</b><h3>Corte y costura</h3><p>Se corta cada pieza y se cose en maquila nacional.</p></li>
-      <li class="step"><b>03</b><h3>Aplicaciones</h3><p>Deslavado, corrosión, serigrafía HD o mate, y bordado.</p></li>
-      <li class="step"><b>04</b><h3>Terminado</h3><p>Acabado final de cada pieza antes de llegar a la tienda.</p></li>
+      <li class="step"><b>01</b><h3>Tela y avíos</h3><p>Felpa 100% algodón de 280 g/m² en las sudaderas, y los avíos de cada modelo: botones, cierres, ojillos y cordón.</p></li>
+      <li class="step"><b>02</b><h3>Corte y costura</h3><p>Cada pieza se corta y se cose en una maquila en México.</p></li>
+      <li class="step"><b>03</b><h3>Aplicaciones</h3><p>Deslavado, corrosión, serigrafía HD o mate y bordado, según el modelo.</p></li>
+      <li class="step"><b>04</b><h3>Tirada corta</h3><p>Cada modelo sale en una tirada de <mark class="pend">[PENDIENTE: 50]</mark> piezas, terminadas en la misma maquila.</p></li>
     </ol>
   </section>
 
 </main>
 
 <footer class="foot" data-tone="dark">
-  <nav class="foot-links" aria-label="Pie de página">
-    <a href="#tienda">Tienda</a>
-    <a target="_top" href="https://www.flowet.clothing/cart">Carrito</a>
-    <a target="_blank" rel="noopener" href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a>
-  </nav>
+  <div class="foot-grid">
+    <nav aria-labelledby="f-tienda">
+      <h2 id="f-tienda">Tienda</h2>
+      <ul>
+        <li><a href="#tienda">Hoodie V1 Performance</a></li>
+        <li><a href="#coleccion">Colección 01</a></li>
+        <li><a target="_top" href="https://www.flowet.clothing/cart">Carrito</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-ayuda">
+      <h2 id="f-ayuda">Ayuda</h2>
+      <ul>
+        <li><a target="_top" href="https://www.flowet.clothing/envios">Envíos</a></li>
+        <li><a target="_top" href="https://www.flowet.clothing/cambios-y-devoluciones">Cambios y devoluciones</a></li>
+        <li><a target="_top" href="https://www.flowet.clothing/aviso-de-privacidad">Aviso de privacidad</a></li>
+        <li><a target="_top" href="https://www.flowet.clothing/terminos">Términos y condiciones</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2>Contacto</h2>
+      <ul>
+        <li><mark class="pend">[PENDIENTE: correo]</mark></li>
+        <li><mark class="pend">[PENDIENTE: WhatsApp]</mark></li>
+        <li><a target="_blank" rel="noopener" href="https://www.instagram.com/flowet_clothing">Instagram @flowet_clothing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Aliados</h2>
+      <p>Teletón <mark class="pend">[PENDIENTE: confirmar vigencia]</mark></p>
+    </div>
+  </div>
   <div class="foot-mark" aria-hidden="true">
     <svg class="emb" viewBox="0 0 100 76" focusable="false"><path d="M0 0 5.9 10.9 45 18.1V29L12.6 34.8l5.9 8.9L45 38.9V76h10V58l17.2 3 5.7-8.8L55 48v-9.1l26.5 4.8 5.9-8.9L55 29V18.1l39.1-7.2L100 0 50 9z"/></svg>
-    <p class="foot-word">FlowET Clothing</p>
+    <p class="foot-word">FLOWET CLOTHING</p>
   </div>
-  <p class="foot-note">Colección 01, Ciudad de México, 2026. Envíos solo dentro de México.</p>
+  <p class="foot-note">Colección 01, Ciudad de México, 2026. Hecho en México <mark class="pend">[PENDIENTE: confirmar]</mark>. Envíos solo dentro de México.</p>
 </footer>
+
+<aside class="buybar" id="buybar" aria-label="Comprar la Hoodie V1 Performance">
+  <div><b>Hoodie V1</b><span>Envío MX$75 a todo México</span></div>
+  <a class="btn primary" target="_top" href="https://www.flowet.clothing/shop/p/product-4-9e76d-pr6ls-ddx8r-2y3l7-99d2z">Comprar · MX$899</a>
+</aside>
+
+<template id="tpl-notify">
+  <form class="notify" novalidate>
+    <p class="notify-title">Avísame cuando salga</p>
+    <p class="notify-sub">Déjanos tu correo o tu WhatsApp y te escribimos el día que salga.</p>
+    <div class="notify-row">
+      <label class="sr-only">Correo o WhatsApp</label>
+      <input type="text" name="contacto" autocomplete="email" inputmode="email" placeholder="Correo o WhatsApp" required>
+      <button class="btn primary" type="submit">Avisarme</button>
+    </div>
+    <label class="notify-ok"><input type="checkbox" name="acepto" required><span>Acepto el <a target="_top" href="https://www.flowet.clothing/aviso-de-privacidad">aviso de privacidad</a>.</span></label>
+    <p class="notify-msg" role="status" aria-live="polite"></p>
+  </form>
+</template>
+
+
+
 
 <script>
 (() => {
@@ -752,25 +970,28 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
     { o: 9, face: 0, yaw: 16 * PI,            hold: 0.44, label: 'Frente' },
     { o: 9, face: 1, yaw: 17 * PI,            hold: 0.52, label: 'Espalda' },
   ];
-  const fullTurn = (a, b) => OBJ[a.o].cap && OBJ[b.o].cap && a.o !== b.o && b.yaw - a.yaw > 4;
-  const moveLen = (a, b) => {
-    const ca = OBJ[a.o].cap, cb = OBJ[b.o].cap;
-    if (a.o === b.o) return ca ? 0.5 : 0.46;                         // giro frente-espalda
-    if (ca && cb) return fullTurn(a, b) ? 0.5 : 0.34;                // la gorra da la vuelta y cambia de color al pasar por atrás
-    return ca || cb ? 0.5 : 0.56;                                    // de una pieza a otra
-  };
-  const PACE = 1.35;                                                  // 1 = un tramo por pantalla de scroll (más alto = recorrido más lento)
+  /* Recorrido: cada parada es un estado fijo (pieza y cara). El scroll decide a qué parada ir; el cambio corre por tiempo
+     (giro rápido de frente a espalda, o disolución a la pieza siguiente), así nunca se ve una prenda a medias ni de canto.
+     Entre dos paradas el scroll solo inclina un poco la prenda, y al soltarlo la página se acomoda en la más cercana.
+     Largos en pantallas de scroll; tiempos en milisegundos; ángulos en radianes. */
+  const HOLD0 = 0.22, HOLD = 0.16, HOLD_END = 0.34, MOVE = 0.40;
+  const T_SPIN = 340, T_FADE = 420, T_CAP = 300, T_TEXT = 420;
+  const LEAN = 0.30, LIM = 0.61, FLIP_AT = 0.85;                       // inclinación con el scroll, tope de giro (35°) y arrastre que voltea
   const SEG = [];
   let ULEN = 0;
   STOPS.forEach((s, i) => {
-    s.u0 = ULEN; ULEN += s.hold * PACE;
+    s.u0 = ULEN; ULEN += i === 0 ? HOLD0 : (i === STOPS.length - 1 ? HOLD_END : HOLD); s.u1 = ULEN;
     SEG.push({ hold: true, i, a: s.u0, b: ULEN });
-    if (i < STOPS.length - 1) { const len = moveLen(s, STOPS[i + 1]) * PACE; SEG.push({ hold: false, i, a: ULEN, b: ULEN + len }); ULEN += len; }
+    if (i < STOPS.length - 1) { SEG.push({ hold: false, i, a: ULEN, b: ULEN + MOVE }); ULEN += MOVE; }
   });
   const N_CH = 6;
   const N_COL = 5;                                                    // las cinco piezas de la Colección 01; la sexta es la V1, ya a la venta
+  const CH_ID = ['flow-panel', 'core', 'astral', 'gorra', 'wave-motion', 'hoodie-v1'];   // anclas para compartir cada pieza
+  const CAP_ID = ['aire', 'fuego', 'tierra', 'agua', 'ceniza'];
+  const CH_NAME = ['Sudadera Flow Panel', 'Sudadera Core', 'Sudadera henley Astral', 'Gorra', 'Playera Wave Motion', 'Hoodie V1 Performance'];
+  const FIRST = CH_ID.map((_, c) => STOPS.findIndex(st => OBJ[st.o].ch === c));
   const CH_U0 = [], CH_U1 = [];
-  for (let c = 0; c < N_CH; c++) CH_U0[c] = STOPS.find(s => OBJ[s.o].ch === c).u0;
+  for (let c = 0; c < N_CH; c++) CH_U0[c] = STOPS[FIRST[c]].u0;
   for (let c = 0; c < N_CH; c++) CH_U1[c] = c < N_CH - 1 ? CH_U0[c + 1] : ULEN;
   /* Elemento (color de gorra) de cada parada, y primera parada de cada elemento */
   const EL = STOPS.map(s => (OBJ[s.o].cap ? s.o - 3 : -1));
@@ -792,8 +1013,8 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
     capNotes(1), capNotes(2), capNotes(3), capNotes(4),
     [{ u: 0.31, v: 0.28, t: 'Ondas del cuello hasta el bajo' }, { u: 0.745, v: 0.85, t: 'Emblema en el bajo' }],
     [{ u: 0.70, v: 0.62, t: 'La onda cruza la espalda de lado a lado' }],
-    [{ u: 0.496, v: 0.427, t: 'flowet bordado en el pecho' }, { u: 0.50, v: 0.745, t: 'Bolsa canguro' }, { u: 0.855, v: 0.895, t: 'Puños acanalados' }],
-    [{ u: 0.50, v: 0.41, t: 'Engineered to Move' }, { u: 0.495, v: 0.775, t: 'Flowet Performance Lab' }],
+    [{ u: 0.496, v: 0.427, t: '“flowet” bordado en el pecho' }, { u: 0.50, v: 0.745, t: 'Bolsa canguro' }, { u: 0.855, v: 0.895, t: 'Puños acanalados' }],
+    [{ u: 0.50, v: 0.41, t: '“Engineered to Move”' }, { u: 0.495, v: 0.775, t: '“Flowet Performance Lab”' }],
   ];
 
   /* ---------- Elementos y estado ---------- */
@@ -801,10 +1022,12 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
   const chapEl = $('#coleccion'), stageEl = $('#stage'), heroCopy = $('.hero-copy'), heroH1 = $('.hero h1');
   const chItems = $$('.ch'), specEls = $$('.specs'), railBtns = $$('.rail button');
   const elBtns = $$('.els button'), elDescs = $$('.el-descs p');
-  const sheets = $$('.sheet'), viewBtns = $$('.sheet-views button'), PID = sheets.map(el => el.id.replace('ficha-', ''));
+  // una ficha por capítulo, en el orden de los capítulos
+  const sheets = CH_ID.map(id => $('#ficha-' + id)), viewBtns = $$('.sheet-views button'), PID = CH_ID;
   const counter = $('#counter'), colTitle = $('#col-title'), faceEl = $('#face'), nav = $('#nav'), hint = $('#hint');
   const notesWrap = $('.notes'), leaders = $('#leaders'), NSVG = 'http://www.w3.org/2000/svg';
   const tonedEls = $$('main [data-tone], footer[data-tone]');
+  const heroEl = $('#top'), buybar = $('#buybar'), shopCard = $('#tienda .shop-card'), root = document.documentElement;
   const FOV = 28 * PI / 180, DIST = 7;
   // La gorra se mira con un lente más largo (misma escala en pantalla, cámara tres veces más lejos): es volumen puro y con
   // el lente corto la visera se venía encima; así sale como en una foto de producto, que es como están hechas las suyas.
@@ -812,17 +1035,24 @@ html:not(.js) .ch[data-paper]{--fg:#0B0C10;--mu:#5A5E66;--ac:var(--slate);--ln:r
   const S = {
     W: innerWidth, H: innerHeight, CH: innerHeight, pad: 40, notesOn: false,
     regS: null, regH: null, ppuS: 200, ppuH: 200,
-    yaw: 0, dYaw: 0, dPitch: 0, vy: 0, drag: false, lastDrag: -1e9, lastT: 0,
+    dYaw: 0, dPitch: 0, vy: 0, drag: false, lastDrag: -1e9, lastT: 0,
     ptrT: [0, 0], ptrN: [0, 0], ptrIn: false, push: 0,
     u: 0, mix: 0, oA: 0, oB: 0, paper: 0, inCh: 0, gvis: 1, wind: 0, lastY: scrollY,
     near: 0, curCh: 0,
+    // lo que se ve: parada mostrada, giro de la prenda (absoluto), cuándo llegó, inclinación por scroll y giro de la gorra
+    da: 0, dyaw: 0, arrive: -1e9, lean: 0, capYaw: 0, jump: true, shown: 0, flipped: false, capsWanted: false, exitY: 0,
     introT0: -1, intro: !RM, fade: RM ? 1 : 0, inflate: RM ? 1 : 0, scan: RM ? 9 : -9, dith: RM ? 0 : 1, introAmp: 0,
     fb: false, cx: 0, cy: 0, sc: 1,
     sheet: false, sh: 0, shSeen: false, snap: false, regP: null, ppuP: 200,     // ficha abierta, su animación y dónde vive la pieza con ella
+    shopSeen: false,
   };
+  // Transición en curso (de la parada a a la b): 'spin' = giro de la misma prenda, 'fade' = disolución a otra pieza
+  const MV = { a: 0, b: 0, t0: -1, dur: 0, kind: '', y0: 0, y1: 0 };
+  // Relevo por tiempo del texto de cada capítulo y del de cada color de gorra
+  const TX = { a: 0, b: 0, t0: -1 }, TE = { a: -1, b: 0, t0: -1 };
   const WCH = new Float32Array(N_CH), WST = new Float32Array(STOPS.length), WEL = new Float32Array(5);
   chapEl.style.height = ((ULEN + 1) * 100).toFixed(1) + 'vh';
-  if (COARSE) hint.textContent = 'Desliza de lado para girar la prenda';
+  if (COARSE) hint.textContent = 'Desliza para girar la prenda';
 
   /* ---------- Notas ---------- */
   const NOTES = [];
@@ -1044,6 +1274,13 @@ float bayer(vec2 c){
   int x = int(mod(c.x, 4.0)), y = int(mod(c.y, 4.0));
   return (BAY[x + 4 * y] + 0.5) / 16.0;
 }
+// 8x8: 65 niveles en vez de 17; los degradados del campo de puntos ya no forman bloques rectangulares
+const float BAY8[64] = float[64](0.,32.,8.,40.,2.,34.,10.,42.,48.,16.,56.,24.,50.,18.,58.,26.,12.,44.,4.,36.,14.,46.,6.,38.,60.,28.,52.,20.,62.,30.,54.,22.,
+  3.,35.,11.,43.,1.,33.,9.,41.,51.,19.,59.,27.,49.,17.,57.,25.,15.,47.,7.,39.,13.,45.,5.,37.,63.,31.,55.,23.,61.,29.,53.,21.);
+float bayer8(vec2 c){
+  int x = int(mod(c.x, 8.0)), y = int(mod(c.y, 8.0));
+  return (BAY8[x + 8 * y] + 0.5) / 64.0;
+}
 float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 float vn(vec2 p){
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -1067,7 +1304,7 @@ void main(){
   float glow = exp(-dd * dd * 6.0) * uEnergy;
   float band = 0.5 + 0.5 * sin(p.y * 18.0 + 3.0 * v - uTime * 0.5);
   v = mix(v, band, 0.18);
-  float th = bayer(floor(px / uCell));
+  float th = bayer8(floor(px / uCell));
   // escena oscura: puntos de acero sobre tinta
   float vig = 1.0 - smoothstep(0.15, 1.25, length(p));
   float onD = step(th, clamp((v + 0.35 * glow) * vig, 0.0, 1.0));
@@ -1328,7 +1565,9 @@ void main(){
       const want = [];
       [S.near, S.near + 1, S.near - 1, S.near + 2].forEach(i => { const s = STOPS[i]; if (s) want.push(s.o); });
       const order = want.concat(OBJ.map((o, i) => i));
-      const next = order.find(i => !AS[i].p);
+      // las cinco gorras (lo más pesado) se piden al acercarse a su capítulo, no al abrir la página
+      const capsOK = S.capsWanted || S.near >= 3;
+      const next = order.find(i => !AS[i].p && (!OBJ[i].cap || capsOK));
       if (next !== undefined) { loading++; loadObj(next).then(() => { loading--; pump(); }); continue; }
       const hi = wantHi() ? order.find(i => !OBJ[i].cap && AS[i].ready && !AS[i].hi) : undefined;
       if (hi === undefined) return;
@@ -1382,22 +1621,26 @@ void main(){
     OBJ.forEach(o => { if (o.cap) o.k = portrait ? 0.80 : 0.78; });
     S.notesOn = !portrait && W >= 1100 && H >= 600 && !S.fb;
     notesWrap.style.display = S.notesOn ? '' : 'none';
+    const navH = nav.offsetHeight || 64;
+    root.style.setProperty('--navh', navH + 'px');
     if (portrait) {
       const stH = stageEl.clientHeight || H;
+      const bar = buybar.offsetHeight || 0;                           // la barra de compra fija también ocupa la escena
       let chH = 0;
       chItems.forEach(el => { chH = Math.max(chH, el.offsetHeight); });
-      const chTop = stH - 92 - chH;
+      const chTop = stH - 92 - bar - chH;
       S.regS = { x0: pad, x1: W - pad, y0: 108, y1: Math.max(108 + 140, chTop - 14) };
       S.regH = { x0: pad, x1: W - pad, y0: 72, y1: Math.max(72 + 140, heroCopy.offsetTop - 14) };
-      S.regP = { x0: pad, x1: W - pad, y0: 100, y1: Math.max(100 + 120, 0.42 * stH - 12) };      // la ficha ocupa de 42% hacia abajo
+      S.regP = { x0: pad, x1: W - pad, y0: navH + 10, y1: Math.max(navH + 130, 0.40 * stH - 14) };   // la ficha ocupa de 40% hacia abajo
     } else {
       const colR = pad + Math.min((compact ? 0.44 : 0.36) * W, 520);
       S.regS = compact
         ? { x0: colR + 24, x1: W - pad, y0: 92, y1: H - 62 }
         : { x0: colR + 24, x1: W - pad - (S.notesOn ? 216 : 0), y0: 124, y1: H - 128 };
       S.regH = { x0: Math.min(pad + heroH1.offsetWidth + 48, 0.5 * W), x1: W - pad - 24, y0: compact ? 72 : 96, y1: H - (compact ? 28 : 96) };
+      // con la ficha abierta (columna de colR + 40) la prenda se corre lo justo para no tocarla
+      S.regP = Object.assign({}, S.regS, { x0: Math.max(S.regS.x0, colR + 72) });
     }
-    if (!portrait) S.regP = S.regS;
     S.ppuS = fitPPU(S.regS, GARMENTS);
     S.ppuP = fitPPU(S.regP, GARMENTS);
     if (loading < 2) setTimeout(pump, 0);
@@ -1424,10 +1667,18 @@ void main(){
     if (seg.hold) return { i: seg.i, j: seg.i, t: 0 };
     return { i: seg.i, j: seg.i + 1, t: clamp((u - seg.a) / (seg.b - seg.a), 0, 1) };
   }
+  /* Scroll animado hecho por la página (pestañas, botones, acomodo): mientras viaja, el acomodo no interviene */
+  let auto = null;
+  function glide(y) {
+    y = Math.round(clamp(y, 0, root.scrollHeight - innerHeight));
+    auto = RM ? null : { y, t: performance.now() };
+    window.scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
+  }
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { auto = null; }, { passive: true }));
   function goU(u) {
     const top = chapEl.getBoundingClientRect().top + scrollY;
     const range = chapEl.offsetHeight - stageEl.clientHeight;
-    window.scrollTo({ top: top + range * (u / ULEN) + 2, behavior: RM ? 'auto' : 'smooth' });
+    glide(top + range * (u / ULEN));
   }
 
   function finishIntro() {
@@ -1435,43 +1686,145 @@ void main(){
     S.intro = false; S.inflate = 1; S.fade = 1; S.scan = 9; S.dith = 0; S.introAmp = 0;
   }
   /* Centro de una parada, y salto directo a ella (sin animación ni giro) */
-  const stopMid = i => { const g = SEG.find(x => x.hold && x.i === i); return (g.a + g.b) / 2; };
+  const stopMid = i => (STOPS[i].u0 + STOPS[i].u1) / 2;
+  const goStop = i => goU(stopMid(i));
   function jumpU(u) {
-    const de = document.documentElement, prev = de.style.scrollBehavior;
+    const de = root, prev = de.style.scrollBehavior;
     de.style.scrollBehavior = 'auto';
     const top = chapEl.getBoundingClientRect().top + scrollY;
     window.scrollTo(0, top + (chapEl.offsetHeight - stageEl.clientHeight) * (u / ULEN));
     de.style.scrollBehavior = prev;
-    S.snap = true;
+    S.snap = true; S.jump = true;
     finishIntro();
   }
-  /* Ficha de una pieza (tallas y detalles). Vive dentro de la escena: al pasar a otra pieza, cambia con ella. */
-  function openProduct(c, focus) {
+  /* Parada a la que apunta el scroll ahora mismo (sin esperar al siguiente cuadro) */
+  function stopNow() {
+    const rc = chapEl.getBoundingClientRect(), range = Math.max(1, rc.height - (stageEl.clientHeight || S.H));
+    const lc = locate(clamp(-rc.top / range, 0, 1) * ULEN), inCh = rc.top <= 2 && rc.bottom >= (stageEl.clientHeight || S.H) - 2;
+    return { i: lc.t < 0.5 ? lc.i : lc.j, inCh };
+  }
+  const lock = on => { root.classList.toggle('lock', on); };
+  // iOS antiguo ignora el overflow del body: con la ficha abierta, el dedo fuera de ella no mueve la página
+  addEventListener('touchmove', e => { if (S.sheet && e.cancelable && !(e.target.closest && e.target.closest('.sheet')) && !(drag && drag.on)) e.preventDefault(); }, { passive: false });
+  /* Ficha de una pieza (tallas y detalles). Vive dentro de la escena: la página se queda quieta mientras está abierta. */
+  function openProduct(c, opt) {
     if (c < 0) return;
-    const here = S.inCh > 0.5 && OBJ[STOPS[S.near].o].ch === c;
-    if (!here) jumpU(stopMid(STOPS.findIndex(st => OBJ[st.o].ch === c)));
-    S.sheet = true; S.shSeen = false;
-    if (focus) setTimeout(() => { const h = sheets[c].querySelector('h3'); if (h) h.focus({ preventScroll: true }); }, 140);
+    opt = opt || {};
+    if (c === 3) { S.capsWanted = true; pump(); }
+    const now = stopNow(), here = now.inCh && OBJ[STOPS[now.i].o].ch === c;
+    if (opt.stop !== undefined && opt.stop !== now.i) jumpU(stopMid(opt.stop));
+    else if (!here) jumpU(stopMid(FIRST[c]));
+    S.sheet = true; S.shSeen = false; lock(true);
+    clearTimeout(snapT);
+    const sh = sheets[c], sc = sh && sh.querySelector('.sheet-in');
+    if (sc) sc.scrollTop = 0;
+    setTimeout(() => {
+      if (!sh) return;
+      const f = opt.notify && sh.querySelector('.notify');
+      if (f) {
+        sc.scrollTop = Math.max(0, f.offsetTop - (sh.querySelector('.sheet-head').offsetHeight || 0) - 16);
+        if (!COARSE) { const inp = f.querySelector('input[type=text]'); if (inp) inp.focus({ preventScroll: true }); return; }
+      }
+      if (opt.focus) { const h = sh.querySelector('h3'); if (h) h.focus({ preventScroll: true }); }
+    }, 160);
   }
   function closeSheet(focus) {
     if (!S.sheet) return;
-    S.sheet = false;
+    S.sheet = false; lock(false);
     if (focus) setTimeout(() => { const a = chItems[S.curCh].querySelector('.more'); if (a) a.focus({ preventScroll: true }); }, 140);
   }
-  /* La dirección de la página nombra la ficha abierta (#gorra, #core...), para poder mandar el enlace de una pieza.
-     Se cambia sin añadir pasos al historial; al cerrar se quita sin navegar a "#", que subiría la página al inicio. */
-  function setHash(pid) {
+  /* La dirección nombra la pieza a la vista (#astral, #gorra-fuego, #hoodie-v1-tallas...) para poder mandar el enlace.
+     Se cambia sin añadir pasos al historial. Si la página vive dentro de flowet.clothing, se avisa a esa página para que
+     su dirección también cambie (el código de inserción la escucha). */
+  let lastHash = '';
+  const PARENT_OK = /^https:\/\/((www\.)?flowet\.clothing|[\w-]+\.squarespace\.com)$/;
+  function tellParent(h) {
+    if (window.parent === window) return;
+    let o = '';
+    try { o = new URL(document.referrer).origin; } catch (err) { return; }
+    if (PARENT_OK.test(o) || window.__FLOWET_PARENT_TEST) { try { window.parent.postMessage({ flowet: 'hash', hash: h }, o); } catch (err) { /* sin marco */ } }
+  }
+  function setHash(h) {
+    if (h === lastHash) return;
+    lastHash = h;
     const base = location.href.split('#')[0];
     try {
-      if (pid) { if (location.hash !== '#' + pid) location.replace(base + '#' + pid); }
+      if (h) location.replace(base + '#' + h);
       else if (location.hash) history.replaceState(history.state, '', base);
-    } catch (err) { /* sin acceso al historial: la ficha funciona igual */ }
+    } catch (err) { /* sin acceso al historial: todo funciona igual */ }
+    tellParent(h);
+  }
+  /* Lleva a la pieza que nombra un ancla. Devuelve false si el ancla no es de una pieza. */
+  function routeTo(raw) {
+    let h = '';
+    try { h = decodeURIComponent(String(raw || '').replace(/^#/, '')).toLowerCase(); } catch (err) { return false; }
+    let sheet = false;
+    if (h.startsWith('ficha-')) { h = h.slice(6); sheet = true; }
+    if (h.endsWith('-tallas')) { h = h.slice(0, -7); sheet = true; }
+    if (h === 'v1-performance' || h === 'v1') h = 'hoodie-v1';
+    let c = CH_ID.indexOf(h), stop = c >= 0 ? FIRST[c] : -1;
+    const m = h.match(/^gorra-([a-z]+)$/);
+    if (m && CAP_ID.includes(m[1])) { c = 3; stop = STOP_OF_EL[CAP_ID.indexOf(m[1])]; }
+    if (c < 0) return false;
+    if (c === 3) { S.capsWanted = true; pump(); }
+    if (sheet) openProduct(c, { stop });
+    else { if (S.sheet) closeSheet(false); jumpU(stopMid(stop)); }
+    return true;
   }
   function route() {
-    const id = location.hash.slice(1).replace(/^ficha-/, '');
-    if (id === lastPid) return;                                       // es el cambio que acaba de escribir la propia página
-    const c = PID.indexOf(id);
-    if (c >= 0) openProduct(c, false); else if (S.sheet && !id) closeSheet(false);
+    const h = location.hash.slice(1);
+    if (h === lastHash) return;                                       // es el cambio que acaba de escribir la propia página
+    lastHash = h;
+    if (!h) { if (S.sheet) closeSheet(false); return; }
+    routeTo(h);
+  }
+
+  /* Transiciones por tiempo */
+  const easeIO = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  function startMove(a, b, now) {
+    const A = STOPS[a], B = STOPS[b], cap = OBJ[B.o].cap, same = A.o === B.o, instant = RM || S.jump;
+    MV.a = a; MV.b = b; MV.t0 = now; MV.y0 = S.dyaw; MV.y1 = B.yaw;
+    if (same && cap) { MV.kind = 'none'; MV.dur = 0; }                // la gorra gira con el scroll: no hay nada que animar
+    else if (same) {
+      // giro corto a la otra cara, en el sentido del recorrido; si ya se ve esa cara (volteada a mano), no gira
+      MV.kind = 'spin';
+      let y1 = B.yaw + 2 * PI * Math.round((S.dyaw - B.yaw) / (2 * PI));
+      const dir = b > a ? 1 : -1;
+      if (Math.abs(y1 - S.dyaw) < 0.01) MV.dur = 0;
+      else { if ((y1 - S.dyaw) * dir < 0) y1 += 2 * PI * dir; MV.dur = instant ? 0 : T_SPIN; }
+      MV.y1 = y1;
+    } else { MV.kind = 'fade'; MV.dur = instant ? 0 : (OBJ[A.o].cap && cap ? T_CAP : T_FADE); }
+  }
+  /* Relevo de textos: sale el que estaba, entra el nuevo; si cambia a medias, sale el que más se ve */
+  function fadeTo(F, key, now, instant) {
+    if (key === F.b) return;
+    const q = F.t0 < 0 ? 1 : (now - F.t0) / T_TEXT;
+    if (q >= 0.5) F.a = F.b;
+    F.b = key; F.t0 = instant ? -1 : now;
+  }
+  function weights(F, W, now) {
+    const q = F.t0 < 0 ? 1 : clamp((now - F.t0) / T_TEXT, 0, 1);
+    if (q >= 1) F.t0 = -1;
+    if (F.b >= 0) W[F.b] = Math.max(W[F.b], RM ? 1 : sstep(0.38, 1, q));
+    if (q < 1 && F.a >= 0 && F.a !== F.b) W[F.a] = Math.max(W[F.a], 1 - sstep(0, 0.42, q));
+  }
+
+  /* Al soltar el scroll entre dos paradas, la página se acomoda en la más cercana */
+  let snapT = 0, touching = false;
+  function armSnap() { clearTimeout(snapT); if (!window.__FLOWET_NOSNAP) snapT = setTimeout(settle, 170); }
+  function settle() {
+    if (touching || S.drag || S.sheet) return;
+    if (auto) {
+      if (Math.abs(scrollY - auto.y) > 2 && performance.now() - auto.t < 4000) { armSnap(); return; }   // aún viaja
+      auto = null;
+    }
+    const rc = chapEl.getBoundingClientRect(), stH = stageEl.clientHeight || S.H, range = rc.height - stH;
+    if (rc.top > 1 || rc.top < -range - 1) return;                   // la escena no está fija en pantalla
+    const lc = locate(-rc.top / range * ULEN);
+    if (lc.i === lc.j) return;                                        // ya está en una parada
+    const st = STOPS[lc.t < 0.5 ? lc.i : lc.j];
+    const goal = lc.t < 0.5 ? st.u1 - 0.03 : st.u0 + 0.03;            // el borde más cercano de esa parada, ya dentro
+    glide(rc.top + scrollY + range * (goal / ULEN));
   }
 
   /* ---------- Dibujo ---------- */
@@ -1586,16 +1939,17 @@ void main(){
     if (!m) { m = {}; MEMO.set(el, m); }
     if (m[key] !== val) { m[key] = val; fn(val); }
   }
-  function updateUI() {
+  function updateUI(now) {
     const shOn = S.sheet && S.inCh > 0.5;
     chItems.forEach((el, c) => {
       const w = WCH[c] * S.inCh * (1 - S.sh);
       put(el, 'inert', S.sheet, v => { el.inert = v; });
       put(el, 'o', w.toFixed(3), v => { el.style.opacity = v; });
-      put(el, 'dy', ((1 - WCH[c]) * 12).toFixed(1) + 'px', v => { el.style.setProperty('--dy', v); });
+      // el texto que entra sube desde abajo; el que sale sigue hacia arriba
+      put(el, 'dy', ((1 - WCH[c]) * (c === TX.b ? 12 : -12)).toFixed(1) + 'px', v => { el.style.setProperty('--dy', v); });
       put(el, 'on', w > 0.5, v => { el.classList.toggle('is-on', v); });
     });
-    specEls.forEach((el, c) => put(el, 'o', (WCH[c] * S.inCh).toFixed(3), v => { el.style.opacity = v; }));
+    specEls.forEach((el, c) => put(el, 'o', (WCH[c] * S.inCh * (1 - S.sh)).toFixed(3), v => { el.style.opacity = v; }));
     elDescs.forEach((el, k) => put(el, 'o', WEL[k].toFixed(3), v => { el.style.opacity = v; }));
     elBtns.forEach((b, k) => put(b, 'cur', EL[S.near] === k ? 'true' : 'false', v => { b.setAttribute('aria-current', v); }));
     sheets.forEach((el, c) => put(el, 'open', shOn && c === S.curCh, v => { el.classList.toggle('is-open', v); }));
@@ -1603,17 +1957,23 @@ void main(){
       const on = b.dataset.stop !== undefined ? +b.dataset.stop === S.near : (EL[S.near] === +b.dataset.el && S.near !== 7);
       put(b, 'pr', on ? 'true' : 'false', v => { b.setAttribute('aria-pressed', v); });
     });
-    // la dirección sigue a la ficha abierta, para poder mandar el enlace de una pieza
-    const pid = shOn ? PID[S.curCh] : '';
-    if (pid !== lastPid) { lastPid = pid; setHash(pid); }
+    // la dirección sigue a la pieza a la vista, para poder mandar el enlace
+    const hid = S.inCh > 0.5 ? (shOn ? CH_ID[S.curCh] + '-tallas' : (EL[S.near] >= 0 ? 'gorra-' + CAP_ID[EL[S.near]] : CH_ID[S.curCh])) : '';
+    setHash(hid);
     railBtns.forEach((b, c) => {
       put(b, 'cur', c === S.curCh ? 'true' : 'false', v => { b.setAttribute('aria-current', v); });
       put(b, 'p', clamp((S.u - CH_U0[c]) / (CH_U1[c] - CH_U0[c]), 0, 1).toFixed(3), v => { b.style.setProperty('--p', v); });
     });
     const ct = S.curCh < N_COL ? String(S.curCh + 1).padStart(2, '0') + ' / 0' + N_COL : 'MX$899';
     if (ct !== lastCounter) { counter.textContent = ct; lastCounter = ct; colTitle.textContent = S.curCh < N_COL ? 'Colección 01' : 'Disponible ahora'; }
-    const fl = STOPS[S.near].label;
+    let fl = STOPS[S.near].label;
+    if (S.flipped && S.da === S.near) fl = fl === 'Frente' ? 'Espalda' : 'Frente';      // volteada a mano
     if (fl !== lastFace) { faceEl.textContent = fl; lastFace = fl; }
+    // el lienzo de la prenda dice qué se ve
+    const st = STOPS[S.shown], o = OBJ[st.o];
+    let face = o.cap ? (st.label === 'Por atrás' ? 'vista por atrás' : 'color ' + st.label) : (st.face ? 'vista de espalda' : 'vista de frente');
+    if (S.flipped && !o.cap) face = st.face ? 'vista de frente' : 'vista de espalda';
+    put(cvG, 'lbl', CH_NAME[o.ch] + ', ' + face, v => { cvG.setAttribute('aria-label', v); });
     const light = S.paper > 0.5;
     if (light !== lastLight) { stageEl.classList.toggle('light', light); if (!BK) paperEl.style.opacity = light ? '1' : '0'; lastLight = light; }
     // la barra toma el tema de lo que tiene debajo
@@ -1624,6 +1984,9 @@ void main(){
     }
     if (th !== lastNav) { nav.classList.toggle('light', th === 'light'); lastNav = th; }
     put(nav, 'solid', scrollY > 40, v => { nav.classList.toggle('solid', v); });
+    // barra de compra (teléfono): después del hero, sin ficha abierta y sin la tarjeta de la tienda a la vista
+    const barOn = MQ_STACK.matches && heroEl.getBoundingClientRect().bottom < 0.4 * S.H && !S.sheet && !S.shopSeen;
+    put(buybar, 'on', barOn, v => { buybar.classList.toggle('is-on', v); buybar.inert = !v; });
   }
 
   /* Ancla de una nota en espacio de objeto: posición sobre el volumen y hacia dónde mira esa zona */
@@ -1699,75 +2062,111 @@ void main(){
       if (first.failed && tp > 1.5) finishIntro();
     }
 
-    // Scroll -> posición en el recorrido
-    const rc = chapEl.getBoundingClientRect();
-    const range = Math.max(1, rc.height - (stageEl.clientHeight || S.H));
+    // Scroll -> parada destino, e inclinación de la prenda hacia la parada siguiente (o desde la anterior)
+    const rc = chapEl.getBoundingClientRect(), stH = stageEl.clientHeight || S.H;
+    const range = Math.max(1, rc.height - stH);
     S.u = clamp(-rc.top / range, 0, 1) * ULEN;
-    const lc = locate(S.u), A = STOPS[lc.i], B = STOPS[lc.j], tt = lc.t;
-    const e = RM ? (tt < 0.5 ? 0 : 1) : ease5(tt);
-    const same = A.o === B.o;
-    S.oA = A.o; S.oB = B.o;
-    // entre gorras, el color cambia justo cuando la gorra pasa de espaldas
-    const mw = fullTurn(A, B) ? [0.42, 0.58] : [0.3, 0.7];
-    S.mix = same ? 0 : (RM ? (tt < 0.5 ? 0 : 1) : sstep(mw[0], mw[1], tt));
-    let yawT = lerp(A.yaw, B.yaw, e);
-    if (!same && A.yaw === B.yaw && !RM) yawT += 0.42 * Math.sin(PI * e);       // vaivén al cambiar de color
-    S.yaw = RM || S.snap ? yawT : lerp(S.yaw, yawT, kf(13));
-    if (S.snap) { S.dYaw = 0; S.vy = 0; S.snap = false; }
-    S.paper = lerp(OBJ[A.o].paper, OBJ[B.o].paper, RM ? (tt < 0.5 ? 0 : 1) : sstep(0.28, 0.72, tt));
+    const lc = locate(S.u), tt = lc.t, SA = STOPS[lc.i], SB = STOPS[lc.j];
     const near = tt < 0.5 ? lc.i : lc.j;
     if (near !== S.near) { S.near = near; pump(); }
     S.curCh = OBJ[STOPS[near].o].ch;
-    WCH.fill(0); WST.fill(0); WEL.fill(0);
-    const cA = OBJ[A.o].ch, cB = OBJ[B.o].ch;
-    if (lc.i === lc.j) { WCH[cA] = 1; WST[lc.i] = 1; }
-    else {
-      WST[lc.i] = 1 - sstep(0.02, 0.22, tt); WST[lc.j] = sstep(0.8, 0.98, tt);
-      if (cA === cB) WCH[cA] = 1; else { WCH[cA] = 1 - sstep(0.05, 0.4, tt); WCH[cB] = sstep(0.6, 0.95, tt); }
+    const leanT = lc.i === lc.j || RM ? 0 : (tt < 0.5 ? sstep(0, 0.5, tt) : -sstep(0, 0.5, 1 - tt));
+    S.lean = S.snap ? leanT : lerp(S.lean, leanT, kf(10));
+    // la gorra sí gira con el scroll (es volumen de verdad: de lado se ve bien)
+    const capT = OBJ[SA.o].cap && OBJ[SB.o].cap ? lerp(SA.yaw, SB.yaw, RM ? (tt < 0.5 ? 0 : 1) : ease5(tt)) : STOPS[near].yaw;
+    S.capYaw = S.snap || RM ? capT : lerp(S.capYaw, capT, kf(13));
+
+    // Cambio de parada por tiempo. Si la pieza nueva aún no carga, se queda la actual (nunca un escenario vacío).
+    if (MV.t0 < 0 && near !== S.da) {
+      const Bo = AS[STOPS[near].o];
+      if (Bo.ready || Bo.failed || S.fb || !G) startMove(S.da, near, now);
     }
-    const eA = EL[lc.i], eB = EL[lc.j];
-    if (eA >= 0) WEL[eA] = (lc.i === lc.j || eA === eB) ? 1 : 1 - sstep(0.1, 0.45, tt);
-    if (eB >= 0 && eB !== eA) WEL[eB] = sstep(0.55, 0.9, tt);
+    let p = 1;
+    if (MV.t0 >= 0) {
+      p = MV.dur > 0 ? clamp((now - MV.t0) / MV.dur, 0, 1) : 1;
+      if (p >= 1) { S.da = MV.b; S.dyaw = MV.y1; MV.t0 = -1; S.arrive = now; }
+    }
+    const moving = MV.t0 >= 0, fading = moving && MV.kind === 'fade', spin = moving && MV.kind === 'spin';
+    const e = RM ? 1 : easeIO(p);
+    const sA = moving ? MV.a : S.da, sB = moving ? MV.b : S.da;
+    S.oA = STOPS[sA].o; S.oB = STOPS[sB].o; S.shown = sB;
+    S.mix = fading ? e : 0;
+    S.paper = fading ? lerp(OBJ[S.oA].paper, OBJ[S.oB].paper, sstep(0.15, 0.85, p)) : OBJ[S.oB].paper;
+
+    // Textos: el del capítulo y el del color de gorra siguen a lo que se ve, con un relevo corto
+    fadeTo(TX, OBJ[STOPS[sB].o].ch, now, RM || S.jump);
+    fadeTo(TE, EL[sB], now, RM || S.jump);
+    WCH.fill(0); WST.fill(0); WEL.fill(0);
+    weights(TX, WCH, now); weights(TE, WEL, now);
+    if (S.jump && MV.t0 < 0 && S.da === near) S.jump = false;       // el salto ya llegó
+    // notas de ficha técnica: solo con la pieza quieta en su parada
+    if (!moving) WST[S.da] = (RM ? 1 : sstep(0.12, 0.45, (now - S.arrive) / 1000)) * (1 - clamp(Math.abs(S.lean) * 1.8, 0, 1));
 
     S.inCh = clamp((0.45 * S.H - rc.top) / (0.25 * S.H), 0, 1) * clamp((rc.bottom - 0.6 * S.H) / (0.25 * S.H), 0, 1);
     S.gvis = clamp((rc.bottom - 0.2 * S.H) / (0.5 * S.H), 0, 1);
     const live = rc.bottom > 0;            // después de la colección las capas fijas quedan tapadas
 
-    // Arrastre con inercia; vuelve solo a su sitio para no romper el recorrido
+    // Arrastre. La gorra gira libre con inercia; las prendas (casi planas) se mueven poco y, si se arrastra de más,
+    // dan media vuelta rápida a la otra cara: nunca se quedan de canto.
+    const capNow = !!OBJ[S.oB].cap;
     const sy = scrollY, dv = Math.abs(sy - S.lastY), sv = dt > 0 ? dv / dt : 0;   // px/s
     S.lastY = sy;
     S.wind = lerp(S.wind, clamp(sv / 2400, 0, 1), kf(7.5));
     if (!S.drag) {
-      S.dYaw += S.vy * dt; S.vy *= Math.exp(-5 * dt);
+      if (capNow) { S.dYaw += S.vy * dt; S.vy *= Math.exp(-5 * dt); } else S.vy = 0;
       if (now - S.lastDrag > 1600 || dv > 2) {
-        const home = 2 * PI * Math.round(S.dYaw / (2 * PI));
+        const home = capNow ? 2 * PI * Math.round(S.dYaw / (2 * PI)) : 0;
         S.dYaw = lerp(S.dYaw, home, kf(dv > 2 ? 7.5 : 3));
         S.dPitch = lerp(S.dPitch, 0, kf(3.6));
       }
     }
+    if (S.snap) { S.dYaw = 0; S.vy = 0; }
     S.ptrN[0] = lerp(S.ptrN[0], S.ptrT[0], kf(12));
     S.ptrN[1] = lerp(S.ptrN[1], S.ptrT[1], kf(12));
     S.push = lerp(S.push, S.ptrIn ? 1 : 0, kf(3));
     S.amp = (RM ? 0 : 0.004) + 0.02 * S.wind + S.introAmp;
+    const wob = RM ? 0 : 0.14 * Math.sin(t * 0.4), par = S.ptrN[0] * 0.12 * S.push;
+    const offOf = d => LIM * Math.tanh((S.lean * LEAN + wob + par + d) / LIM);
+    if (!capNow && !moving) {
+      const faceOff = Math.abs(Math.cos((S.dyaw - STOPS[S.da].yaw) / 2)) < 0.5;   // se ve la otra cara
+      if (S.drag && Math.abs(S.dYaw) > FLIP_AT) {
+        const dir = Math.sign(S.dYaw);
+        MV.a = MV.b = S.da; MV.kind = 'spin'; MV.t0 = now; MV.dur = RM ? 0 : T_SPIN;
+        MV.y0 = S.dyaw + offOf(S.dYaw) - offOf(0); MV.y1 = S.dyaw + dir * PI;
+        S.dYaw = 0;
+      } else if (faceOff && !S.drag && (dv > 2 || now - S.lastDrag > 6000)) {
+        // al seguir con el scroll (o tras unos segundos) vuelve a la cara de su parada
+        MV.a = MV.b = S.da; MV.kind = 'spin'; MV.t0 = now; MV.dur = RM ? 0 : T_SPIN; MV.y0 = S.dyaw;
+        MV.y1 = STOPS[S.da].yaw + 2 * PI * Math.round((S.dyaw - STOPS[S.da].yaw) / (2 * PI));
+      }
+      S.flipped = faceOff;
+    } else if (capNow) S.flipped = false;
+    const offG = offOf(S.dYaw);
+    const gYaw = spin ? lerp(MV.y0, MV.y1, e) : S.dyaw;
+    const yawOf = (o, first) => OBJ[o].cap ? S.capYaw + wob + par + S.dYaw : (fading ? (first ? MV.y0 : MV.y1) : gYaw) + offG;
 
     // Ficha: se cierra sola al salir de la colección; con ella abierta la pieza se recoloca (en teléfono, arriba)
     if (S.sheet) { if (S.inCh > 0.5) S.shSeen = true; else if (S.shSeen && S.inCh < 0.02) closeSheet(false); }
     S.sh = RM ? (S.sheet ? 1 : 0) : lerp(S.sh, S.sheet ? 1 : 0, kf(9));
+    // al terminar la colección la escena se va hacia arriba: la prenda se va con ella (no la corta la tienda)
+    S.exitY = Math.min(0, rc.bottom - stH);
     // Colocación: del hero a la escena
     const ia = S.inCh, rH = S.regH, rS = S.regS, rP = S.regP || rS;
     S.cx = lerp((rH.x0 + rH.x1) / 2, lerp((rS.x0 + rS.x1) / 2, (rP.x0 + rP.x1) / 2, S.sh), ia);
-    S.cy = lerp((rH.y0 + rH.y1) / 2, lerp((rS.y0 + rS.y1) / 2, (rP.y0 + rP.y1) / 2, S.sh), ia);
+    S.cy = lerp((rH.y0 + rH.y1) / 2, lerp((rS.y0 + rS.y1) / 2, (rP.y0 + rP.y1) / 2, S.sh), ia) + S.exitY;
     S.ppu = lerp(S.ppuH, lerp(S.ppuS, S.ppuP, S.sh), ia);
     const ppw = S.CH / (2 * DIST * Math.tan(FOV / 2));
     const kk = lerp(OBJ[S.oA].k, OBJ[S.oB].k, S.mix);
     S.sc = S.ppu * kk / ppw;
     const ox = (S.cx - S.W / 2) / ppw, oy = (S.CH / 2 - S.cy) / ppw;
-    const yawE = S.yaw + S.dYaw + (RM ? 0 : 0.14 * Math.sin(t * 0.4) + S.ptrN[0] * 0.12 * S.push);
+    const yA = yawOf(S.oA, true), yB = S.oB === S.oA ? yA : yawOf(S.oB, false);
+    const yawE = S.mix < 0.5 ? yA : yB;
+    S.yawShown = yawE;
     const pitch = 0.035 + S.dPitch + (RM ? 0 : 0.025 * Math.sin(t * 0.31) - S.ptrN[1] * 0.07 * S.push);
     const P = persp(FOV, S.W / S.CH, 3, 14);
     const KEY = nrm([-0.5 + S.ptrN[0] * 0.3 * S.push, 0.6 + S.ptrN[1] * 0.25 * S.push, 0.75]);
-    const pA = pose(S.oA, P, yawE, pitch, ox, oy, KEY);
-    const pB = S.oB === S.oA ? pA : pose(S.oB, P, yawE, pitch, ox, oy, KEY);
+    const pA = pose(S.oA, P, yA, pitch, ox, oy, KEY);
+    const pB = S.oB === S.oA ? pA : pose(S.oB, P, yB, pitch, ox, oy, KEY);
 
     if (live) {
       if (!S.fb) {
@@ -1780,7 +2179,8 @@ void main(){
       } else drawFlat(yawE);
       if (BK) drawBg(t);
     }
-    updateUI();
+    S.snap = false;
+    updateUI(now);
     updateNotes(pA, pB);
   }
   function frame(now) {
@@ -1791,10 +2191,11 @@ void main(){
   /* ---------- Interacción ---------- */
   let drag = null;
   addEventListener('pointerdown', e => {
-    if (!e.target.closest || e.target.closest('a,button,.sheet') || !e.target.closest('.hero,.stage')) return;
+    if (!e.target.closest || e.target.closest('a,button,input,label,.sheet,.buybar') || !e.target.closest('.hero,.stage')) return;
     const touch = e.pointerType === 'touch';
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: !touch, touch };
-    if (drag.on) { S.drag = true; S.vy = 0; }
+    if (drag.on) { S.drag = true; S.vy = 0; root.classList.add('dragging'); }
+    if (!touch) e.preventDefault();                                   // con el mouse, arrastrar no selecciona texto
   });
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'touch') {
@@ -1805,7 +2206,7 @@ void main(){
     const dx = e.clientX - drag.x, dyy = e.clientY - drag.y;
     if (!drag.on) {
       // en táctil el gesto vertical es del scroll; solo el horizontal gira la prenda
-      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dyy) * 1.3) { drag.on = true; S.drag = true; S.vy = 0; drag.x = e.clientX; drag.y = e.clientY; drag.t = performance.now(); }
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dyy) * 1.3) { drag.on = true; S.drag = true; S.vy = 0; drag.x = e.clientX; drag.y = e.clientY; drag.t = performance.now(); root.classList.add('dragging'); }
       else if (Math.abs(dyy) > 14) drag = null;
       return;
     }
@@ -1813,39 +2214,89 @@ void main(){
     drag.x = e.clientX; drag.y = e.clientY; drag.t = tn;
     S.dYaw += dx * 0.009;
     if (!drag.touch) S.dPitch = clamp(S.dPitch + dyy * 0.004, -0.4, 0.4);
-    S.vy = lerp(S.vy, clamp(dx * 0.009 / de, -14, 14) * 0.6, 0.5);         // rad/s para la inercia al soltar
+    S.vy = lerp(S.vy, clamp(dx * 0.009 / de, -14, 14) * 0.6, 0.5);         // rad/s para la inercia al soltar (gorra)
     S.lastDrag = tn;
   }, { passive: true });
-  const endDrag = () => { drag = null; S.drag = false; S.lastDrag = performance.now(); };
+  const endDrag = () => {
+    if (drag && drag.on) { const sel = window.getSelection && getSelection(); if (sel && !sel.isCollapsed && S.drag) sel.removeAllRanges(); }
+    drag = null; S.drag = false; S.lastDrag = performance.now(); root.classList.remove('dragging');
+  };
   addEventListener('pointerup', endDrag);
   addEventListener('pointercancel', endDrag);
   window.addEventListener('mouseout', e => { if (!e.relatedTarget) S.ptrIn = false; });
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev =>
     addEventListener(ev, () => { if (S.intro && S.introT0 >= 0) finishIntro(); }, { passive: true }));
-  railBtns.forEach(b => b.addEventListener('click', () => goU(CH_U0[+b.dataset.go])));
-  chItems.forEach((el, c) => el.addEventListener('focusin', () => { if (WCH[c] * S.inCh < 0.5) goU(CH_U0[c]); }));
-  elBtns.forEach(b => b.addEventListener('click', () => goU(STOPS[STOP_OF_EL[+b.dataset.el]].u0)));
-  $$('[data-open]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openProduct(PID.indexOf(a.dataset.open), true); }));
+  // acomodo al soltar el scroll (con el dedo puesto no se acomoda)
+  addEventListener('scroll', armSnap, { passive: true });
+  addEventListener('touchstart', () => { touching = true; clearTimeout(snapT); }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(ev => addEventListener(ev, () => { touching = false; armSnap(); }, { passive: true }));
+  railBtns.forEach(b => b.addEventListener('click', () => { if (S.sheet) closeSheet(false); goStop(FIRST[+b.dataset.go]); }));
+  railBtns[3].addEventListener('pointerenter', () => { if (!S.capsWanted) { S.capsWanted = true; pump(); } });
+  chItems.forEach((el, c) => el.addEventListener('focusin', () => { if (WCH[c] * S.inCh < 0.5) goStop(FIRST[c]); }));
+  elBtns.forEach(b => b.addEventListener('click', () => goStop(STOP_OF_EL[+b.dataset.el])));
+  $$('[data-open]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    openProduct(PID.indexOf(a.dataset.open), { focus: true, notify: a.hasAttribute('data-notify') });
+  }));
   $$('.sheet-close').forEach(b => b.addEventListener('click', () => closeSheet(true)));
-  viewBtns.forEach(b => b.addEventListener('click', () => goU(stopMid(b.dataset.stop !== undefined ? +b.dataset.stop : STOP_OF_EL[+b.dataset.el]))));
+  viewBtns.forEach(b => b.addEventListener('click', () => {
+    const i = b.dataset.stop !== undefined ? +b.dataset.stop : STOP_OF_EL[+b.dataset.el];
+    // con la página quieta (ficha abierta) se va directo a esa vista; el cambio se anima solo
+    jumpU(stopMid(i)); S.jump = false;
+  }));
   addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) closeSheet(true); });
   addEventListener('hashchange', route);
   $$('a[href^="#"]:not([data-open])').forEach(a => a.addEventListener('click', e => {
-    const tgt = document.getElementById(a.getAttribute('href').slice(1));
-    if (!tgt) return;
+    const href = a.getAttribute('href'), tgt = document.getElementById(href.slice(1));
+    if (!tgt) { if (routeTo(href)) { e.preventDefault(); lastHash = ''; } return; }  // ancla de una pieza: #astral, #hoodie-v1...
     e.preventDefault();
+    if (S.sheet) closeSheet(false);
     const dy = tgt.getBoundingClientRect().top;
-    if (RM || Math.abs(dy) > 2.5 * S.H) { const de = document.documentElement, prev = de.style.scrollBehavior; de.style.scrollBehavior = 'auto'; window.scrollTo(0, dy + scrollY); de.style.scrollBehavior = prev; S.snap = true; finishIntro(); }
-    else window.scrollTo({ top: dy + scrollY, behavior: 'smooth' });
+    if (RM || Math.abs(dy) > 2.5 * S.H) { const de = root, prev = de.style.scrollBehavior; de.style.scrollBehavior = 'auto'; window.scrollTo(0, dy + scrollY); de.style.scrollBehavior = prev; S.snap = true; S.jump = true; finishIntro(); }
+    else glide(dy + scrollY);
     if (!tgt.hasAttribute('tabindex')) tgt.setAttribute('tabindex', '-1');
     tgt.focus({ preventScroll: true });
   }));
+  // la tarjeta de la tienda ya tiene su botón: mientras se ve, la barra de compra se guarda
+  if (window.IntersectionObserver) new IntersectionObserver(es => { S.shopSeen = es[es.length - 1].isIntersecting; }, { threshold: 0.2 }).observe(shopCard);
   addEventListener('resize', resize);
   if (MQ_STACK.addEventListener) MQ_STACK.addEventListener('change', resize);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
 
+  /* ---------- Avísame cuando salga ----------
+     Registro en un Formulario de Google (las respuestas caen en una hoja de cálculo). Para conectarlo: url = la dirección
+     del formulario terminada en /formResponse; pieza y contacto = el entry.N de cada pregunta (salen del enlace "prellenado"). */
+  const AVISAME = { url: '', pieza: '', contacto: '' };
+  const tpl = $('#tpl-notify');
+  sheets.forEach((sh, c) => {
+    const slot = sh && sh.querySelector('.notify-slot');
+    if (!slot || !tpl) return;
+    const f = tpl.content.firstElementChild.cloneNode(true), inp = f.querySelector('input[type=text]'), lab = f.querySelector('label.sr-only');
+    inp.id = 'avisame-' + CH_ID[c]; lab.htmlFor = inp.id;
+    const msg = f.querySelector('.notify-msg'), btn = f.querySelector('button[type=submit]'), ok = f.querySelector('input[type=checkbox]');
+    const say = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const v = inp.value.trim(), digits = v.replace(/\D/g, '');
+      const mail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), phone = !/[a-z@]/i.test(v) && (digits.length === 10 || (digits.length === 12 && digits.startsWith('52')));
+      if (!mail && !phone) { say('Escribe un correo o un WhatsApp de 10 dígitos.', true); inp.focus(); return; }
+      if (!ok.checked) { say('Para avisarte necesitamos que aceptes el aviso de privacidad.', true); ok.focus(); return; }
+      let piece = sh.dataset.piece || 'la pieza';
+      if (c === 3 && EL[S.near] >= 0) piece += ' ' + CAP_ID[EL[S.near]].replace(/^./, x => x.toUpperCase());
+      if (!AVISAME.url) { say('El registro todavía no está conectado. Escríbenos por Instagram @flowet_clothing y te avisamos.', true); return; }
+      const fd = new FormData();
+      fd.append(AVISAME.pieza, piece); fd.append(AVISAME.contacto, v);
+      btn.disabled = true; btn.textContent = 'Enviando…'; say('');
+      fetch(AVISAME.url, { method: 'POST', mode: 'no-cors', body: fd })
+        .then(() => { f.classList.add('done'); say('Listo. Te avisamos cuando salga ' + piece + '.'); })
+        .catch(() => { say('No se pudo enviar. Intenta de nuevo o escríbenos por Instagram @flowet_clothing.', true); })
+        .then(() => { btn.disabled = false; btn.textContent = 'Avisarme'; });
+    });
+    slot.replaceWith(f);
+  });
+
   /* ---------- Arranque ---------- */
-  if (window.__FLOWET_DEBUG) window.__FLOWET_DEBUG = { S, STOPS, SEG, ULEN, AS, pose, persp, FOV, DIST, GRAIN };      // solo para las pruebas automáticas
+  if (window.__FLOWET_DEBUG) window.__FLOWET_DEBUG = { S, STOPS, SEG, ULEN, AS, MV, pose, persp, FOV, DIST, GRAIN, stopMid, settle };      // solo para las pruebas automáticas
   resize();
   route();
   if (RM) finishIntro(); else setTimeout(finishIntro, 9000);
